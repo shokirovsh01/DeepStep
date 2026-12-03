@@ -1,0 +1,18 @@
+.workshop-task { min-width: 0; }
+.workshop-formula { font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 750; padding-block: .25rem; overflow-wrap: anywhere; }
+.workshop-error { color: #a3243c; }
+.dark .workshop-error { color: #ffadbd; }
+.formula-choice[data-feedback="correct"] { border-color: #2d946d; color: #176448; }
+.formula-choice[data-feedback="incorrect"] { border-color: #b94b65; color: #9e284a; }
+.dark .formula-choice[data-feedback="correct"] { border-color: #70c7a5; color: #96e0bd; }
+.dark .formula-choice[data-feedback="incorrect"] { border-color: #ec93a6; color: #ffbac7; }
+.worksheet-paper { display: none; }
+@media print {
+  body:has(.worksheet-paper) { color: #111 !important; background: white !important; }
+  body:has(.worksheet-paper) :is(.site-sidebar, .site-topbar, .site-drawer, .site-skip, .app-top, .app-tabs, .app-connection, .worksheet-screen) { display: none !important; }
+  body:has(.worksheet-paper) :is(.site-column, .site-main, .app-shell, .app-main, .site-shell) { display: block !important; color: #111 !important; background: white !important; margin: 0; padding: 0; min-height: 0; }
+  .worksheet-paper { display: block; color: #111; font: 12pt/1.5 sans-serif; }
+  .worksheet-paper h1 { font-size: 17pt; margin-bottom: 1rem; }
+  .worksheet-paper ol { list-style: decimal; padding-left: 2rem; }
+  .worksheet-paper li { break-inside: avoid; margin-block: 1rem; }
+}

@@ -1,0 +1,5 @@
+FROM alpine:3.22
+RUN apk add --no-cache python3 nodejs g++ rust go libseccomp
+WORKDIR /runner
+COPY apps/checks/sandbox.py apps/checks/sandbox_runner.py apps/checks/sandbox_child.py /runner/apps/checks/
+CMD ["python3", "-m", "apps.checks.sandbox_runner", "/run/deepstep-sandbox/runner.sock"]

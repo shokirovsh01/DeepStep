@@ -1,0 +1,139 @@
+x-backend: &backend
+  image: deepstep-local-backend
+  env_file: .env
+  environment:
+    DEEPSTEP_STATE_DIR: /data
+    DB_HOST: db
+    ASYNC_REVIEWS: "true"
+    CELERY_BROKER_URL: redis://redis:6379/0
+    SANDBOX_USE_DOCKER: "false"
+  volumes:
+    - .:/data
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-deepstep}
+      POSTGRES_USER: ${DB_USER:-deepstep}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    <<: *backend
+    build: .
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload"]
+    environment:
+      DEEPSTEP_STATE_DIR: /data
+      DB_HOST: db
+      ASYNC_REVIEWS: "true"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      SANDBOX_USE_DOCKER: "false"
+      SANDBOX_RUNNER_SOCKET: /run/deepstep-sandbox/runner.sock
+    volumes:
+      - .:/data
+      - sandbox_socket:/run/deepstep-sandbox:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/api/v1/health/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  worker:
+    <<: *backend
+    pull_policy: never
+    command: ["celery", "-A", "server.celery:app", "worker", "--concurrency=1", "--hostname=deepstep@%h", "--loglevel=INFO"]
+    init: true
+    stop_grace_period: 125s
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A server.celery:app inspect ping -d \"deepstep@$$HOSTNAME\" --timeout=4"]
+      interval: 30s
+      timeout: 7s
+      retries: 5
+    depends_on:
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile.sandbox
+    command: ["python3", "-m", "apps.checks.sandbox_runner", "/run/deepstep-sandbox/runner.sock"]
+    network_mode: none
+    ipc: none
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 1.5
+    pids_limit: 80
+    tmpfs:
+      - /jobs:rw,exec,nosuid,nodev,size=384m,mode=0755
+    volumes:
+      - sandbox_socket:/run/deepstep-sandbox
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/deepstep-sandbox/runner.sock"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+
+  telegram:
+    <<: *backend
+    profiles: ["telegram"]
+    pull_policy: never
+    environment:
+      DEEPSTEP_STATE_DIR: /data
+      DB_HOST: db
+      TELEGRAM_BACKEND_URL: http://web:8000/api/v1
+    command: ["python", "manage.py", "run_telegram_bot"]
+    init: true
+    depends_on:
+      web:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      target: ${DEEPSTEP_FRONTEND_TARGET:-release}
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  postgres_data:
+  sandbox_socket:

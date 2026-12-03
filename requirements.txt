@@ -1,0 +1,12 @@
+django>=5.2.19,<5.3
+djangorestframework
+djangorestframework-simplejwt
+psycopg2-binary
+django-cors-headers
+python-dotenv
+drf-spectacular
+Pillow>=12.3,<13
+pypdf>=6.10,<8
+requests
+pyflakes==3.4.0
+celery[redis]>=5.6,<5.7

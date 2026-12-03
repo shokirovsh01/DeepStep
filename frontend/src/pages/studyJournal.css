@@ -1,0 +1,22 @@
+.journal-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .4rem;
+  max-width: 30rem;
+}
+.journal-day {
+  min-height: 2.4rem;
+  border: 1px solid #b7c9dc;
+  border-radius: .5rem;
+  color: #18293b;
+  font-size: .85rem;
+  font-weight: 750;
+  background: #f0f4fa;
+}
+.dark .journal-day { color: #e3eaf8; background: #253247; border-color: #5b6f89; }
+.journal-day[data-level="1"] { background: #d8eafa; color: #1c324a; }
+.journal-day[data-level="2"] { background: #b9d9f1; color: #182d46; }
+.journal-day[data-level="3"] { background: #8cbee2; color: #142b47; }
+.journal-day[data-level="4"] { background: #426fa4; color: #fff; }
+.journal-day[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -4px; }
+.journal-day:focus-visible { outline: 2px solid #5689bc; outline-offset: 2px; }

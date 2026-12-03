@@ -1,0 +1,28 @@
+.mini-board { display: grid; gap: 1rem; max-width: 42rem; padding: clamp(1rem, 3vw, 1.75rem); }
+.mini-instructions { max-width: 38rem; }
+.mini-meter, .mini-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.mini-meter span { padding: .3rem .65rem; border: 1px solid var(--border, #8590a06b); border-radius: .8rem; font-size: .85rem; }
+.mini-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; width: min(100%, 26rem); }
+.mini-grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 22rem); }
+.mini-cell {
+  min-height: 40px; aspect-ratio: 1; border: 1px solid var(--border, #8590a06b); border-radius: .85rem;
+  background: color-mix(in srgb, currentColor 6%, transparent); font-weight: 750;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.mini-cell[data-lit="true"], .mini-cell[aria-pressed="true"] { background: #4355a5; border-color: #8ea0ec; color: #fff; }
+.mini-cell[data-kind="#"], .mini-cell[data-kind="axis"] { background: color-mix(in srgb, currentColor 15%, transparent); }
+.mini-cell:enabled:is(:hover, :focus-visible), .mini-cell[data-reachable="true"] { border-color: #7b91de; }
+.mini-cell:enabled:active { transform: scale(.96); }
+.mini-cell:disabled { cursor: default; }
+.mini-weight { width: 3rem; }
+.mini-tries { display: grid; gap: .35rem; }
+.mini-word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 40%), 1fr)); gap: .5rem; }
+.mini-word-grid button { justify-content: center; min-height: 42px; }
+.mini-solved { border-radius: .8rem; padding: .55rem .75rem; background: color-mix(in srgb, #4a9c80 19%, transparent); }
+.mini-code-input { width: 5rem; padding: .35rem .5rem; margin-inline-start: .25rem; border: 1px solid #8590a06b; border-radius: .55rem; }
+.game-preview-echo, .game-preview-mirror { background: radial-gradient(circle at 75% 22%, #6b60a5, #25304b 65%); }
+.game-preview-orbit, .game-preview-code { background: radial-gradient(circle at 30% 18%, #398090, #19394b 65%); }
+.game-preview-balance, .game-preview-links { background: radial-gradient(circle at 78% 18%, #9a6866, #422e43 65%); }
+@media (prefers-reduced-motion: reduce) {
+  .mini-cell { transition: none; }
+}
