@@ -1,0 +1,20 @@
+.atlas50{max-width:1280px;margin:auto;overflow-wrap:anywhere}
+.atlas50 nav,.stock50{display:flex;gap:10px;flex-wrap:wrap}
+.atlas50 a,.stock50 span{padding:9px 12px;border-radius:14px;color:#bdf7ff;background:#151c36;border:1px solid #364168;display:inline-block}
+.atlas50 h1{font-size:clamp(26px,4vw,48px);margin:20px 0}
+.layout50{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,32%);gap:14px;margin:16px 0}
+.sky50,.panel50{border-radius:24px;border:1px solid #414969;background:#11162d;color:#f7f7ff;padding:20px;min-width:0}
+.sky50{position:relative;overflow:hidden;isolation:isolate;min-height:460px;background:linear-gradient(#070c20b0,#070b1d82),url('../assets/deepstep-nebula.webp') center/cover}
+.sky50 svg{position:absolute;inset:0;width:100%;height:100%}
+.sky50 button,.sky50 strong{position:absolute;transform:translate(-50%,-50%)}
+.sky50 button{background:none;border:0;color:white;padding:0;cursor:pointer;font:bold clamp(12px,1vw,16px) system-ui;width:26%;text-shadow:0 2px 4px black;transform:translate(-50%,-29%)}
+.sky50 i{display:block;margin:0 auto 7px;width:clamp(36px,5vw,64px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 28% 21%,white,var(--sun) 21%,transparent 63%),repeating-linear-gradient(150deg,#172246,#080e22 6px);box-shadow:0 0 23px var(--sun),0 0 0 13px color-mix(in srgb,var(--zone) 27%,transparent),0 0 0 14px var(--zone)}
+.sky50 button:is(:hover,[aria-pressed=true]) i{outline:2px solid white;outline-offset:5px}
+.sky50 small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#d8e2ff}
+.sky50 strong{pointer-events:none;color:#ffdd74;font-size:23px;text-shadow:0 1px 4px black;transition:left .5s linear,top .5s linear}
+.panel50 h2,.panel50 h3{color:white;margin:14px 0}
+.panel50 p{color:#c4cde4;line-height:1.5;margin:12px 0}
+.atlas50 button:not(.sky50 button),.panel50 select{border:0;border-radius:14px;background:#94efe2;color:#0e1936;font-weight:700;padding:12px;cursor:pointer;margin:6px 0;min-height:44px;width:100%}
+.atlas50 button:disabled{opacity:.65;cursor:default}
+@media(max-width:1050px){.layout50{grid-template-columns:100%}.sky50{min-height:390px}.stock50 span{padding:6px;font-size:13px}.panel50{padding:14px}}
+@media(prefers-reduced-motion:reduce){.sky50 strong{transition:none}}

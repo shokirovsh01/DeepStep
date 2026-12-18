@@ -268,6 +268,14 @@ class AllianceBase(models.Model):
     state = models.JSONField(default=dict)
 
 
+class Influence(models.Model):
+    attempt = models.OneToOneField("tasks.QuizAttempt", on_delete=models.CASCADE)
+    clan = models.ForeignKey("Clan", on_delete=models.CASCADE)
+    sector = models.PositiveSmallIntegerField()
+    week = models.PositiveBigIntegerField(db_index=True)
+    points = models.PositiveIntegerField()
+
+
 class ColonyEvent(models.Model):
     clan = models.ForeignKey(Clan, on_delete=models.CASCADE)
     player = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)

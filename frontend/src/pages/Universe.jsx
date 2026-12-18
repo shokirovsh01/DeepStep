@@ -71,7 +71,7 @@ function Hub({user}){
  }
  return <section className="u35">
  <header><small>DEEPSTEP　 /　 35</small><h1>{Object.hasOwn(panels,tab)?panels[tab]:panels.live}</h1>
- <nav>{Object.entries(panels).map(([k,v])=><Link key={k} aria-current={tab===k?"page":undefined} to={"#"+k} onClick={()=>{say("");warn("")}}>{v}</Link>)}</nav></header>
+ <nav><Link to="/universe/map">Карта вселенной</Link>{Object.entries(panels).map(([k,v])=><Link key={k} aria-current={tab===k?"page":undefined} to={"#"+k} onClick={()=>{say("");warn("")}}>{v}</Link>)}</nav></header>
  {issue&&<p role="alert">{issue}</p>}<div role="status">{notice}</div>
  {!data&&!issue&&<p>Загрузка…</p>}
  {data&&<fieldset disabled={busy}>

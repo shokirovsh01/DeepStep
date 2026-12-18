@@ -174,6 +174,7 @@ function Base() {
   return (
     <div className="eco45 alliance47">
       <nav>
+        <Link to="/universe/map">Карта вселенной</Link>
         <Link to="/clans">← Кланы</Link>
         <Link to="/orbit/economy">Моя экономика</Link>
         <button disabled={busy} onClick={() => sync()}>
