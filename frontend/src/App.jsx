@@ -31,6 +31,7 @@ import PublicProfile from "./pages/PublicProfile";
 
 const Home = lazy(() => import("./pages/Home"));
 const Pilot = lazy(() => import("./pages/Pilot"));
+const Pets = lazy(() => import("./pages/Pets"));
 const Station = lazy(() => import("./pages/Station"));
 const StarMap = lazy(() => import("./pages/StarMap"));
 const Alliance = lazy(() => import("./pages/Alliance"));
@@ -179,6 +180,7 @@ export default function App() {
         <Route path="/friends/:room" element={<DirectChat />} />
         <Route path="/league/cup" element={<Championship />} />
         <Route path="/league" element={<League />} />
+        <Route path="/universe/pets" element={<Suspense fallback={<Loading/>}><Pets /></Suspense>} />
         <Route path="/universe/station" element={<Suspense fallback={<Loading/>}><Station /></Suspense>} />
         <Route path="/universe/map" element={<Suspense fallback={<Loading/>}><StarMap /></Suspense>} />
         <Route path="/alliance" element={<Suspense fallback={<Loading/>}><Alliance /></Suspense>} />

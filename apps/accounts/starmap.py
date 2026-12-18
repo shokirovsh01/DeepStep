@@ -23,10 +23,25 @@ def chart(user, body=None):
     week = stamp - (stamp + 259200) % WEEK
     e = ledger(orbit, friends(user.pk), stamp)
     nav = orbit.state.setdefault("navigation", dict(at=0, trip=None, log=[]))
+    pets = nav.setdefault("pets", {})
+    active = nav.get("companion")
     here, trip = nav["at"], nav["trip"]
     ships = e.get("fleet", {}).get("ships", {})
     capacity = max([2] + [HULLS[k]["capacity"] for k in ships])
     speed = max([1] + [s["engine"] * HULLS[k]["speed"] for k,s in ships.items()])
+    def apply_bonus():
+        nonlocal capacity
+        kind = nav.get("companion")
+        if not kind:
+            return
+        growth = pets[kind]["growth"]
+        level = 1 + (growth >= 3) + (growth >= 8)
+        if kind == "atlas":
+            capacity += level
+        if kind == "nova":
+            for node in nodes:
+                node["seconds"] = max(5, node["seconds"] * (10-level) // 10)
+
     nodes = [dict(name=name, give=give, receive=receive, seconds=max(5, seconds//speed),
                   nearby=(min(i,here), max(i,here)) in EDGES, ranks=[])
              for i,(name,_,give,receive,seconds) in enumerate(ROUTES)]
@@ -41,6 +56,7 @@ def chart(user, body=None):
                 "Карта устарела. Обнови данные.")
         op = body.get("op")
         if op == "fly":
+            apply_bonus()
             dest, n = body.get("to"), body.get("qty")
             require(not trip and type(dest) is int and 0 <= dest < len(nodes) and nodes[dest]["nearby"])
             require(type(n) is int and 0 <= n <= capacity)
@@ -48,13 +64,43 @@ def chart(user, body=None):
             if n:
                 spend(e,{route["give"]:n,"fuel":1})
             nav["trip"] = dict(origin=here,to=dest,qty=n,start=stamp,end=stamp+route["seconds"],
-                               give=route["give"],receive=route["receive"])
+                               companion=active, give=route["give"],receive=route["receive"])
         elif op == "land":
             require(trip and stamp >= trip["end"], "Сначала заверши перелёт.")
             e["stock"][trip["receive"]] += trip["qty"]
+            if trip.get("companion"):
+                pet = pets[trip["companion"]]
+                if trip["companion"] == "mica":
+                    bonus = 1 + (pet["growth"] >= 3) + (pet["growth"] >= 8)
+                    e["stock"]["ore"] += bonus
+                    trip["ore"] = bonus
+                pet["growth"] = min(8, pet["growth"]+1)
+                pet["flights"] += 1
             nav.update(at=trip["to"],trip=None,log=[trip,*nav["log"][:9]])
             for i,node in enumerate(nodes):
                 node["nearby"] = (min(i,nav["at"]),max(i,nav["at"])) in EDGES
+        elif op in ("incubate","hatch","feed","equip"):
+            kind = body.get("kind")
+            require(not trip and kind in ("nova","atlas","mica"), "Вернись на станцию.")
+            if op == "incubate":
+                require(kind not in pets and not nav.get("egg"))
+                if pets:
+                    spend(e, {"gem":2})
+                nav["egg"] = dict(kind=kind, ready=stamp+10)
+            elif op == "hatch":
+                egg = nav.get("egg")
+                require(egg and egg["kind"] == kind and stamp >= egg["ready"])
+                pets[kind] = dict(growth=0, flights=0)
+                nav["companion"] = kind
+                del nav["egg"]
+            else:
+                require(kind in pets)
+                if op == "equip":
+                    nav["companion"] = kind
+                else:
+                    require(pets[kind]["growth"] < 8)
+                    spend(e, {"ice":1})
+                    pets[kind]["growth"] += 1
         elif op == "claim":
             require(not trip and clan and body.get("clan")==clan, "Проверь членство в альянсе и местоположение.")
             rows = [Influence(attempt_id=pk, clan_id=clan, sector=here, week=week, points=xp)
@@ -65,6 +111,8 @@ def chart(user, body=None):
             order=body
         else:
             require(False)
+    if not body or body.get("op") != "fly":
+        apply_bonus()
     scores = Influence.objects.filter(week=week).values("sector","clan_id","clan__title").annotate(
         score=Sum("points")).order_by("-score","clan_id")
     for row in scores:

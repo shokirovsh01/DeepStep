@@ -1,0 +1,21 @@
+.nursery53{max-width:1180px;margin:auto;overflow-wrap:anywhere}
+.nursery53 nav{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.nursery53 a,.nursery53 button{display:block;padding:12px 16px;border:1px solid #566183;border-radius:14px;background:#17243d;color:#ebf8ff;text-align:center;font:inherit;cursor:pointer;min-height:44px;box-sizing:border-box}
+.nursery53 header,.pack53 article{padding:clamp(16px,3vw,34px);border-radius:24px;color:#fff;border:1px solid #384667;background:linear-gradient(100deg,#071225,#16183990),url('../assets/deepstep-nebula.webp') center/cover}
+.nursery53 h1,.nursery53 h2{margin:10px 0;color:white}
+.nursery53 h1{font-size:clamp(34px,5vw,65px)}
+.nursery53 p{color:inherit;line-height:1.6;max-width:66ch;margin:10px 0}
+.nursery53 small{color:var(--tone,#b7ddff);letter-spacing:.1em}
+.pack53{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px;margin-top:18px}
+.pack53 article{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--tone) 20%,transparent),transparent 60%),#10182d;display:flex;flex-direction:column;text-align:center;min-width:0}
+.pack53 button{background:var(--tone);color:#131933;font-weight:700;margin-top:auto}
+.pack53 button:disabled{opacity:.65;cursor:default}
+.pack53 progress{width:100%;accent-color:var(--tone)}
+.pack53 a,.pack53 button+button{margin-top:10px}
+.pack53 .pet53{width:min(100%,205px);align-self:center}
+.sky50 strong .pet53{position:static;display:block;width:44px;height:40px;filter:drop-shadow(0 2px 4px #02061b)}
+@media(prefers-reduced-motion:no-preference){
+.pet53 g{animation:float53 3.4s ease-in-out infinite}
+.pack53 article:hover .pet53 g{animation-duration:1.6s}
+@keyframes float53{50%{transform:translateY(6px)}}
+}
