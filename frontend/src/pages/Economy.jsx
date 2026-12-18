@@ -46,7 +46,7 @@ export default function Economy(){
  const r=data?.peers[room]?room:Object.keys(data?.peers||{})[0];
  const options=Object.entries(goods).map(([k,v])=><option key={k} value={k}>{v}</option>);
  return <div className="eco45">
-  <nav><Link to="/universe/map">Карта вселенной</Link><Link to="/alliance">База альянса</Link><a href="#fleet">Флотилия</a><Link to="/orbit">← Моя планета</Link><Link to="/orbit/atlas">Атлас друзей</Link><button disabled={busy} onClick={()=>load()}>Обновить</button></nav>
+  <nav><Link to="/universe/station">✧ Станция</Link><Link to="/universe/map">Карта вселенной</Link><Link to="/alliance">База альянса</Link><a href="#fleet">Флотилия</a><Link to="/orbit">← Моя планета</Link><Link to="/orbit/atlas">Атлас друзей</Link><button disabled={busy} onClick={()=>load()}>Обновить</button></nav>
   <div className="notice45" role="status">{error||notice||(!data?"Подключаемся к колонии…":"")}</div>
   {data&&<>
    <section className="mine45">

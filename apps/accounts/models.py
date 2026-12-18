@@ -268,6 +268,15 @@ class AllianceBase(models.Model):
     state = models.JSONField(default=dict)
 
 
+class StationVisit(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    sector = models.PositiveSmallIntegerField()
+    deck = models.CharField(max_length=16)
+    theme = models.CharField(max_length=16, default="aurora")
+    signal = models.CharField(max_length=16, default="")
+    seen = models.PositiveBigIntegerField()
+
+
 class Campaign(models.Model):
     week = models.PositiveBigIntegerField(primary_key=True)
     state = models.JSONField(default=dict)

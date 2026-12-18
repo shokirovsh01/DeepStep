@@ -1,0 +1,27 @@
+[data-theme52=aurora]{--lamp:#80f5dc}
+[data-theme52=sunset]{--lamp:#ffb580}
+[data-theme52=ion]{--lamp:#c9aaff}
+.dock52{max-width:1220px;margin:auto;overflow-wrap:anywhere}
+.dock52 nav{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.dock52 :is(button,select,input),.dock52 nav a{background:#17233c;color:#e9f2ff;border:1px solid #405271;padding:10px 14px;min-height:44px;border-radius:14px;font:inherit;cursor:pointer;max-width:100%;box-sizing:border-box}
+.dock52 select,.dock52 input{width:100%;margin:6px 0 12px}
+.dock52 button:is(:hover,[aria-pressed=true]),.dock52 form button{background:var(--lamp);color:#081530}
+.dock52 button:disabled{opacity:.55}
+.dock52 header,.space52> *{position:relative;overflow:hidden;padding:clamp(16px,3vw,34px);border:1px solid #344968;border-radius:24px;background:#0c162b;color:#eff6ff}
+.dock52 header{isolation:isolate;min-height:260px;display:flex;align-items:center;background:linear-gradient(90deg,#07101f 2%,#080f20b0 45%,transparent),url('../assets/deepstep-nebula.webp') center/cover}
+.dock52 header[data-deck=market]{background-image:linear-gradient(90deg,#07101f,#07101f99,transparent),url('../assets/stitch-city.png')}
+.dock52 header[data-deck=hangar]{background-image:linear-gradient(90deg,#07101f,#07101f70),repeating-linear-gradient(90deg,#152642 0 12%,#91bcda 12% 12.5%)}
+.dock52 h1{font-size:clamp(40px,6vw,80px);letter-spacing:-.045em;margin:10px 0;color:white}
+.dock52 :is(h2,h3){color:white;margin:0 0 12px}
+.dock52 p{color:#ccd9f0;line-height:1.55;margin:12px 0}
+.dock52 :is(small,strong,a){color:var(--lamp)}
+.view52{position:absolute;inset:0;z-index:-1;overflow:hidden;box-shadow:inset 0 -22px 38px #030710}
+.view52 i{position:absolute;width:clamp(130px,23vw,280px);aspect-ratio:1;right:10%;top:14%;border-radius:50%;background:radial-gradient(circle at 25% 15%,transparent,#081020 72%),repeating-linear-gradient(153deg,var(--lamp),#43768f 13%,var(--lamp) 21%);box-shadow:0 0 40px var(--lamp),inset 4px 4px 6px #fff9}
+[data-deck=market] .view52 i{display:none}
+[data-deck=hangar] .view52 i{clip-path:polygon(50% 0,68% 44%,96% 82%,62% 70%,59% 88%,40% 88%,37% 70%,3% 82%,32% 44%);background:linear-gradient(90deg,#6e89ad,#fafafa 35%,var(--lamp) 43%,#122844 50%,#d6e2ed 62%,#3f5079);height:80%;border-radius:0}
+.view52 b,.view52 em{position:absolute;bottom:-24%;left:-15%;width:130%;height:46%;transform:perspective(140px) rotateX(42deg);background:repeating-linear-gradient(90deg,#111d33 0 8%,#283754 8% 8.3%);border-top:3px solid var(--lamp);box-shadow:0 -3px 22px var(--lamp)}
+.view52 em{bottom:auto;top:-31%;transform:perspective(140px) rotateX(-42deg);border-bottom:2px solid var(--lamp)}
+.space52{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.space52>*{min-width:0}
+.space52 article{background:#14233e;border:1px solid #334669;padding:16px;border-radius:16px;margin:12px 0}
+@media(max-width:760px){.space52{grid-template-columns:1fr}.dock52 header>div:last-child{text-shadow:0 1px 5px black;background:#060c1eab;border-radius:16px;padding:10px}.dock52 nav>*{flex:auto;text-align:center}.dock52 nav button{padding:8px}.view52 i{right:2%}}

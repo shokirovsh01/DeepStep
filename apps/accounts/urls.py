@@ -5,6 +5,7 @@ from apps.telegrambot.views import TelegramConnectionView
 from .operations import OperationsView
 from .universe import Universe
 from .starmap import StarMap
+from .station import Station
 from .plans import Plans, Cloud
 from .achievements import AchievementGalleryView
 from .cases import BadgeCaseView, BadgeChoiceView, TitleCaseView, TitleChoiceView
@@ -61,6 +62,7 @@ from .status_panel import HealthPanel
 urlpatterns = [
     path("plans/", Plans.as_view()),
     path("cloud/", Cloud.as_view()),
+    path("universe/station/", Station.as_view()),
     path("universe/map/", StarMap.as_view()),
     path("universe/", Universe.as_view()),
     path("operations/", OperationsView.as_view()),
