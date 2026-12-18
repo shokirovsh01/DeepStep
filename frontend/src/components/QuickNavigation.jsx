@@ -51,7 +51,7 @@ const destinations = [
   ["/subjects", "nav.subjects", "таблица менделеева геометрия микроскоп анатомия история глобус электрические цепи музыка"], ["/school", "nav.school", "учитель школа урок родители центр учёба оценки домашняя работа журнал", true], ["/academy", "nav.academy", "учёба экзамены расписание контрольная библиотека устный счёт НТЦ"], ["/career", "nav.career", "карьера профессии проекты портфолио собеседование career"], ["/world", "nav.world", "мир город станция фильм капсула профессии гонка восстановление"], ["/plans", "nav.plans", "тарифы подписки free pro ultra облачные проекты"], ["/universe", "nav.universe", "Universe Live DeepStep OS Academy Creator Digital Twin курсы вселенная рабочий стол двойник"], ["/personal", "nav.personal", "настройки голос горячие клавиши дислексия звуки главная"], ["/social", "nav.social", "клубы исследования опросы преподаватели команда мероприятия кинозал подписки social",true], ["/channels", "nav.channels", "каналы подписки channels"], ["/friends", "nav.friends", "друзья заявки friends"],
   ["/leaderboard", "nav.leaderboard", "рейтинг таблица топ leaderboard"],
   ["/games", "nav.games", "шахматы бот дуэль games"],
-  ["/astronomy", "Астрономия", "планеты звезды космос солнечная система 3d галактики луна астрономия"], ["/astronomy#dig", "Археология", "раскопки музей артефакты"],
+  ["/astronomy#sky","Планетарий","звезды телескоп карта неба созвездия календарь затмения"], ["/astronomy", "Астрономия", "планеты звезды космос солнечная система 3d галактики луна астрономия"], ["/astronomy#dig", "Археология", "раскопки музей артефакты"],
   ["/sandbox", "nav.sandbox", "код python javascript html css sql rust c++ go"],
   ["/profile", "nav.profile", "аккаунт настройки", true],
 ];

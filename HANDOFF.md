@@ -1,5 +1,9 @@
 # DeepStep — передача проекта
 
+## Этап 57 · Планетарий
+
+/astronomy#sky, ленивый модуль Planetarium.jsx. Выбор города, ручной ввод либо добровольная геолокация без отправки координат в DeepStep. Astronomy Engine и каталог D3-Celestial (sky57.json, условия в sky57.txt). На карте 5044 звезды и схемы 88 созвездий. Календарь по месяцам UTC, часы устройства. Затмения приведены для Земли в целом. Тесты из frontend — node --test src/pages/sky57.test.mjs.
+
 ## Этап 56 · Астрономия и раскопки
 
 /astronomy и вкладки #atlas, #system, #stars, #worlds, #space, #observe, #dig, #museum. Astronomy.jsx, Globe56.jsx, skyData.js. Стилизованные модели Солнца, восьми планет и Луны, орбиты и расчёт периода по третьему закону Кеплера. API /api/v1/universe/archaeology/ для авторизованных пользователей, прогресс Orbit.state.excavations. 6 вымышленных локаций, награда за расшифровку 2 кристалла, за коллекцию 1 ядро. Тесты apps.accounts.test_archaeology.

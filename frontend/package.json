@@ -15,6 +15,7 @@
     "@wasm-fmt/clang-format": "^23.1.7",
     "@wasm-fmt/gofmt": "^0.8.0",
     "@wasm-fmt/ruff_fmt": "^0.17.7",
+    "astronomy-engine": "2.1.19",
     "chess.js": "1.4.0",
     "dictionary-en": "4.0.0",
     "dictionary-ru": "3.0.0",

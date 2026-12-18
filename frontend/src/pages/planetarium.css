@@ -1,0 +1,19 @@
+.sky57{color:inherit;min-width:0}
+.sky57 .fields57{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;padding:16px;background:linear-gradient(125deg,#132438,#1b1a3b);color:#cee4ff;border:1px solid #374566;border-radius:20px;margin:12px 0}
+.sky57 :is(select,input,button){font:inherit;box-sizing:border-box;max-width:100%;min-width:0}
+.sky57 :is(input,select){border:1px solid #405677;background:#0c162c;color:#ecf5ff;min-height:44px;padding:10px;border-radius:12px;width:100%;color-scheme:dark}
+.sky57 label{display:block;font-size:14px;margin:10px 0 5px}
+.sky57 label :is(input,select){display:block;margin-top:5px}
+.sky57 .fields57 label{margin:0}
+.sky57 input[type=month]{width:auto}
+.sky57 .chart57{background:radial-gradient(ellipse at 50% 30%,#1d2949,#080d20 73%);padding:16px;text-align:center;align-self:start}
+.dome57{display:block;width:100%;max-width:740px;aspect-ratio:1;margin:12px auto;cursor:crosshair;touch-action:manipulation}
+.sky57 .chart57 nav{justify-content:center}
+.sky57 .chart57 p,.sky57 article p{font-size:14px;color:#c3d0e8}
+.sky57 button:disabled{opacity:.5;cursor:default}
+.sky57 .event57{display:grid;width:100%;grid-template-columns:minmax(125px,25%) 1fr;align-items:center;text-align:left;margin:7px 0}
+.event57 span{font-variant-numeric:tabular-nums;font-weight:700}
+.sky57 details{margin-top:20px}
+.sky57 summary{cursor:pointer}
+.sky57 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:850px){.sky57 .fields57{grid-template-columns:100%}.sky57 .chart57{padding:10px}.sky57 .event57{grid-template-columns:100%}.sky57 nav>*{min-width:0}.sky57 .chart57 button{padding:9px 6px}}

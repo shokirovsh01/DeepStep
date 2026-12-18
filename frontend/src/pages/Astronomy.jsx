@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {lazy,Suspense,useEffect,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {api} from "../api/client";
 import {useAuth} from "../context/useAuth";
@@ -6,7 +6,8 @@ import Globe from "./Globe56";
 import {bodies,sections} from "./skyData";
 import "./astronomy.css";
 
-const tabs={atlas:"Планеты 3D",system:"Солнечная система",stars:"Звёзды",worlds:"Экзопланеты",space:"Галактики",observe:"Наблюдения",dig:"Раскопки",museum:"Музей"};
+const Planetarium=lazy(()=>import("./Planetarium"));
+const tabs={sky:"Планетарий",atlas:"Планеты 3D",system:"Солнечная система",stars:"Звёзды",worlds:"Экзопланеты",space:"Галактики",observe:"Наблюдения",dig:"Раскопки",museum:"Музей"};
 const source={system:"solar-system/facts/",stars:"universe/stars/",worlds:"exoplanets/",space:"universe/galaxies/",observe:"moon/moon-phases/"};
 const num=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:3});
 const endpoint="/universe/archaeology/";
@@ -80,7 +81,7 @@ export default function Astronomy(){
  return <main className="astro56">
  <header><small>DEEPSTEP　 /　 ОБСЕРВАТОРИЯ</small><h1>Астрономия</h1></header>
  <nav>{Object.entries(tabs).map(([k,v])=><Link key={k} aria-current={tab===k?"page":undefined} to={"#"+k}>{v}</Link>)}</nav>
- {tab==="atlas"?<Atlas id={id} choose={choose}/>:sections[tab]?<>
+ {tab==="sky"?<Suspense fallback={<p>Загружаем звёздный каталог…</p>}><Planetarium choose={choose}/></Suspense>:tab==="atlas"?<Atlas id={id} choose={choose}/>:sections[tab]?<>
  {tab==="system"?<Orbits choose={choose}/>:<h2>{tabs[tab]}</h2>}
  <div className="books56">{sections[tab].map(([title,text])=><article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
  <a href={"https://science.nasa.gov/"+source[tab]}>Подробнее на сайте NASA ↗</a></>:<Dig museum={tab==="museum"}/>}
