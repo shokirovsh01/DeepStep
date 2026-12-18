@@ -10,6 +10,7 @@ from apps.tasks.models import QuizAttempt
 from .models import ClanSeat, Influence, Orbit
 from .economy import friends, ledger, free, require, save, spend
 from .fleet import ROUTES, HULLS
+from .campaign import campaign
 
 EDGES = [(0,1),(0,2),(1,2),(1,3),(2,4),(3,4),(3,5),(4,5)]
 WEEK = 604800
@@ -33,6 +34,7 @@ def chart(user, body=None):
     clan = seat.clan_id if seat else None
     earned = QuizAttempt.objects.filter(user=user, xp_earned__gt=0, influence__isnull=True,
         created_at__gte=datetime.fromtimestamp(week,timezone.utc)).order_by("pk")
+    order = None
     if body is not None:
         require(isinstance(body,dict))
         require(type(body.get("revision")) is int and body["revision"] == e["revision"],
@@ -59,17 +61,18 @@ def chart(user, body=None):
                     for pk,xp in earned.values_list("pk","xp_earned")]
             require(rows,"Пройди тест и получи XP.")
             Influence.objects.bulk_create(rows)
+        elif op in ("attack","reinforce","offerPeace","acceptPeace","cancelPeace"):
+            order=body
         else:
             require(False)
-        save(orbit)
     scores = Influence.objects.filter(week=week).values("sector","clan_id","clan__title").annotate(
         score=Sum("points")).order_by("-score","clan_id")
     for row in scores:
         nodes[row["sector"]]["ranks"].append(dict(id=row["clan_id"],title=row["clan__title"],score=row["score"]))
-    for node in nodes:
-        r = node["ranks"]
-        node["owner"] = r[0] if r and (len(r)==1 or r[0]["score"]>r[1]["score"]) else None
-    return Response(dict(**nav, now=stamp, reset=week+WEEK, clan=clan, capacity=capacity,
+    war = campaign(user,clan,week,stamp,nodes,nav,e,order)
+    if body is not None:
+        save(orbit)
+    return Response(dict(**nav, war=war, now=stamp, reset=week+WEEK, clan=clan, capacity=capacity,
         nodes=nodes, edges=EDGES, stock=free(e), revision=e["revision"],
         xp=earned.aggregate(total=Sum("xp_earned"))["total"] or 0),headers={"Cache-Control":"private, no-store"})
 

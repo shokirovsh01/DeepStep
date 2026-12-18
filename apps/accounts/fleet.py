@@ -54,7 +54,7 @@ def operate(e,body,now,spend):
         f["log"]=[dict(**trip,model=model)]+f["log"][:20]
         ship["trip"]=None
         return
-    require(not trip)
+    require(not trip and ship.get("deployed", 0) <= now)
     level=ship["engine"]
     if op=="engine":
         require(level<4)

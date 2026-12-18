@@ -3,6 +3,7 @@ import {Link,Navigate} from "react-router-dom";
 import {api} from "../api/client";
 import {useAuth} from "../context/useAuth";
 import "./starmap.css";
+import Campaign from "./Campaign";
 
 const points=[[16,38,"#ffc471"],[39,14,"#69ffe2"],[38,69,"#94bcff"],[64,35,"#d893ff"],[69,82,"#ff89ae"],[86,53,"#aaffe0"]];
 const goods={ore:"Руда",ice:"Лёд",gem:"Кристалл",fuel:"Топливо",alloy:"Сплав",core:"Ядро"};
@@ -29,7 +30,7 @@ function Atlas(){
    if(pending.current!==task)return;
    set({...data,received:Date.now()}); tick(Date.now());warn("");
    if(body){pick(null);amount(0)}
-  }catch(e){if(pending.current===task)warn(e.message||"Нет связи. Обнови карту.")}
+  }catch(e){if(pending.current===task){warn(e.message||"Нет связи. Обнови карту.");if(body)window.scrollTo(0,0)}}
   finally{if(pending.current===task){pending.current=false;lock(false)}}
  }
  useEffect(()=>{
@@ -45,7 +46,7 @@ function Atlas(){
  if(!d)return <div className="atlas50">{error||"Загрузка карты…"} {error&&<button onClick={()=>refresh()}>Повторить</button>}</div>;
  const {at,nodes,trip,stock,clan}=d;
  const i=selected??trip?.to??at, n=nodes[i];
- const send=op=>refresh({op,revision:d.revision,clan,qty,to:i});
+ const send=(op,extra={})=>refresh({...extra,op,revision:d.revision,clan,qty,to:i});
  const left=trip?Math.max(0,trip.end-d.now-(time-d.received)/1000):0;
  const marker=trip?[0,1].map(k=>points[trip.to][k]+(points[at][k]-points[trip.to][k])*left/(trip.end-trip.start)):points[at];
  const cap=stock.fuel?Math.min(stock[n.give],d.capacity):0;
@@ -61,7 +62,7 @@ function Atlas(){
  return <line key={a+"-"+b} x1={points[a][0]} y1={points[a][1]} x2={points[b][0]} y2={points[b][1]} stroke={on?"#ffdf86":"#c2ddff80"} strokeWidth={on?2:1} vectorEffect="non-scaling-stroke" strokeDasharray={on?"":"4 5"}/>
  })}</svg>
  {nodes.map((s,j)=><button key={j} aria-pressed={i===j} style={{...pos(points[j]),"--sun":points[j][2],"--zone":s.owner?"hsl("+s.owner.id*137.51+" 85% 68%)":"transparent"}} onClick={()=>{pick(j);amount(0)}}>
- <i/>{s.name}<small>{s.owner?.title||(s.ranks.length?"Спорная":"Свободна")}</small></button>)}
+ <i/>{s.battle?"⚔ ":""}{s.name}<small>{s.owner?.title||(s.ranks.length?"Спорная":"Свободна")}</small></button>)}
  <strong aria-hidden="true" style={pos(marker)}>✦</strong>
  </section>
  <section className="panel50">
@@ -78,6 +79,7 @@ function Atlas(){
  <p>XP за тесты можно вложить один раз в месте посадки. Лидер контролирует систему до смены лидера или конца недели. При ничьей территория нейтральна.</p>
  <small>Сброс · {new Date(d.reset*1000).toLocaleString("ru-RU")}</small>
  </section></div>
+ <Campaign d={d} i={i} send={send} busy={busy} pick={j=>{pick(j);amount(0)}}/>
  {d.log.length>0&&<section className="panel50"><h3>Последние рейсы</h3>{d.log.map(t=><p key={t.start}>{nodes[t.origin].name} → {nodes[t.to].name} · {t.qty?t.qty+" × "+goods[t.give]+" → "+t.qty+" × "+goods[t.receive]:"Без груза"}</p>)}</section>}
  </main>
 }

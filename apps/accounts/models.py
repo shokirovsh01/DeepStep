@@ -268,6 +268,12 @@ class AllianceBase(models.Model):
     state = models.JSONField(default=dict)
 
 
+class Campaign(models.Model):
+    week = models.PositiveBigIntegerField(primary_key=True)
+    state = models.JSONField(default=dict)
+    version = models.PositiveIntegerField(default=0)
+
+
 class Influence(models.Model):
     attempt = models.OneToOneField("tasks.QuizAttempt", on_delete=models.CASCADE)
     clan = models.ForeignKey("Clan", on_delete=models.CASCADE)
