@@ -1,0 +1,26 @@
+.farm55{max-width:1150px;margin:auto;overflow-wrap:anywhere}
+.farm55 nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.farm55 :is(a,button,input,select){display:inline-block;background:#17253a;color:#e6faff;border:1px solid #46607d;padding:11px 15px;border-radius:14px;min-height:46px;max-width:100%;box-sizing:border-box;font:inherit;cursor:pointer}
+.farm55 :is(button[aria-pressed=true],button:enabled:hover,button[data-offer],button[data-buy],button[data-op=harvest]:enabled){color:#082631;background:#91f2cd}
+.farm55 button:disabled{opacity:.65;cursor:default}
+.farm55 :is(header,article,form){color:#efffff;background:#101d31;border:1px solid #345367;border-radius:22px;padding:clamp(14px,2vw,26px);min-width:0}
+.farm55 header{background:linear-gradient(105deg,#071824 18%,#12463cb0),url('../assets/deepstep-nebula.webp') center/cover}
+.farm55 h1{color:white;font-size:clamp(32px,5vw,62px);margin:12px 0}
+.farm55 h2{margin:24px 0 14px}
+.farm55 h3{color:white;margin:8px 0}
+.farm55 p{margin:12px 0;line-height:1.55}
+.farm55 :is(small,strong){color:#a8f2da}
+.farm55 :is(.tiles55,.beds55,form){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.farm55 .beds55{grid-template-columns:repeat(2,minmax(0,1fr))}
+.beds55 article{background:radial-gradient(ellipse at 50% 25%,#225354,transparent 70%),#0c1b32;text-align:center}
+.beds55 svg{height:145px;width:100%;display:block}
+.farm55 :is(article button,input,select){width:100%;margin-top:6px}
+.farm55 form{margin:14px 0;align-items:end}
+.farm55 label{min-width:0}
+.farm55 .notice55{position:sticky;top:78px;z-index:3;display:flex;align-items:center;gap:10px;background:#183443;color:#b2ffe2;border-radius:16px;padding:10px 16px;margin-top:12px}
+.farm55 .notice55:empty{display:none}
+@media(max-width:550px){.farm55 .beds55{grid-template-columns:100%}.farm55 nav>*{flex:auto;text-align:center}.beds55 svg{height:118px}}
+@media(prefers-reduced-motion:no-preference){
+.beds55 svg g{transform-origin:90px 111px;animation:sway55 4s ease-in-out infinite alternate}
+@keyframes sway55{from{rotate:-4deg}to{rotate:4deg}}
+}

@@ -54,7 +54,7 @@ function Atlas(){
  const marker=trip?[0,1].map(k=>points[trip.to][k]+(points[at][k]-points[trip.to][k])*left/(trip.end-trip.start)):points[at];
  const cap=stock.fuel?Math.min(stock[n.give],d.capacity):0;
  return <main className="atlas50">
- <nav><Link to="/universe/fishing">Рыбалка</Link><Link to="/universe/pets">Питомцы</Link><Link to="/universe/station">✧ Станция</Link><Link to="/alliance">База альянса</Link><Link to="/orbit/economy">Склад и флот</Link><Link to="/challenges">Пройти тест ↗</Link></nav>
+ <nav><Link to="/universe/farm">Теплицы</Link><Link to="/universe/fishing">Рыбалка</Link><Link to="/universe/pets">Питомцы</Link><Link to="/universe/station">✧ Станция</Link><Link to="/alliance">База альянса</Link><Link to="/orbit/economy">Склад и флот</Link><Link to="/challenges">Пройти тест ↗</Link></nav>
  <h1>Карта вселенной</h1>
  {d.companion&&<p>{species[d.companion][0]} · {species[d.companion][2](level)}</p>}
  <div className="stock50">{Object.entries(goods).map(([k,v])=><span key={k}>{v} <b>{stock[k]}</b></span>)}</div>
