@@ -58,7 +58,7 @@ function Dock(){
  }
  const active=theme||s?.theme||"aurora";
  return <main className="dock52" data-theme52={active}>
- <nav><Link to="/universe/map" onClick={()=>api(endpoint,{method:"POST",body:{deck:"exit"}}).catch(()=>{})}>← Карта вселенной</Link><Link to="/universe/pets">Питомцы</Link><Link to="/orbit/economy">Склад и производство ↗</Link></nav>
+ <nav><Link to="/universe/map" onClick={()=>api(endpoint,{method:"POST",body:{deck:"exit"}}).catch(()=>{})}>← Карта вселенной</Link><Link to="/universe/fishing">Рыбалка</Link><Link to="/universe/pets">Питомцы</Link><Link to="/orbit/economy">Склад и производство ↗</Link></nav>
  {error&&<p role="alert">{error}</p>}
  {!s?<p>Устанавливаем связь…</p>:s.flying?<h2>Ты в полёте. Вернись на карту и пристыкуйся после прибытия.</h2>:<>
  <header data-deck={deck}>
