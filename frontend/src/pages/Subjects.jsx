@@ -1,6 +1,6 @@
 import {reducedMotionQuery} from "../motion";
 import {useEffect,useRef,useState} from "react";
-import {useSearchParams} from "react-router-dom";
+import {Link,useSearchParams} from "react-router-dom";
 import "./subjects.css";
 import {Museum,Solar,Physics,Budget,Reading,Critical,Moon,OrganQuiz,HistoryMap,Measures} from "./Explore";
 
@@ -147,7 +147,7 @@ export default function Subjects(){
  const index=Number(params.get("tab")),i=Number.isInteger(index)&&index>=0&&index<tools.length?index:0;
  const [lite,toggle]=useState(()=>reducedMotionQuery().matches||navigator.deviceMemory<=4);
  const Tool=tools[i];
- return <section className="subjects"><h1>Интерактивные предметы</h1>
+ return <section className="subjects"><h1>Интерактивные предметы</h1><Link to="/astronomy">Астрономия · Планеты в 3D →</Link>
  <label><input type="checkbox" checked={lite} onChange={()=>toggle(!lite)}/> Облегчённый режим</label>
  <Pick list={labels} value={i} set={n=>set({tab:n})}/>
  <article><h2>{labels[i]}</h2><Tool lite={lite}/></article></section>
