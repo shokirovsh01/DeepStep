@@ -19,6 +19,14 @@ export function normalizeTypingText(text) {
     .replace(/[\u2013\u2014]/g, "-").trim().split(/\s+/u).filter(Boolean);
 }
 
+export function nextPassage(texts,seen,random=Math.random){
+  const ids=texts.map((_,i)=>i);
+  const remaining=ids.filter(i=>!seen.includes(i));
+  const choices=remaining.length?remaining:ids.filter(i=>i!==seen.at(-1));
+  const index=choices[Math.floor(random()*choices.length)]??0;
+  return {words:normalizeTypingText(texts[index]),seen:[...(remaining.length?seen:[]),index]};
+}
+
 export function makeTypingWords(texts, lang, options, problems, random = Math.random) {
   if (options.mode === "custom") return normalizeTypingText(options.text);
   if (options.mode === "passage") return normalizeTypingText(texts[Math.floor(random() * texts.length)]);
@@ -27,11 +35,12 @@ export function makeTypingWords(texts, lang, options, problems, random = Math.ra
   const pool = [...new Set((shortWords[lang] + " " + texts.join(" ") + " " + extraWords[lang]).toLowerCase()
     .split(/[^\p{L}]+/u).filter((word) => alphabet[lang].test(word) && word.length > 1))];
   const count = options.mode === "time" ? options.duration * 6 : options.count;
-  let previous = -1;
   return Array.from({ length: count }, (_, index) => {
-    let position = Math.floor(random() * pool.length);
-    if (position === previous) position = (position + 1) % pool.length;
-    previous = position;
+    const position=index%pool.length;
+    const pick=position+Math.floor(random()*(pool.length-position));
+    [pool[position],pool[pick]]=[pool[pick],pool[position]];
+    if(index && !position && pick===pool.length-1 && pool.length>1)
+      [pool[0],pool[1]]=[pool[1],pool[0]];
     let word = options.numbers && index % 8 === 5 ? String(10 + Math.floor(random() * 990)) : pool[position];
     if (options.punctuation) {
       if (index % 8 === 0) word = word[0].toUpperCase() + word.slice(1);

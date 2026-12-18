@@ -2,7 +2,7 @@ import {Link} from "react-router-dom";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { typingText } from "./languageBank";
 import {
-  combineKeys, defaultTypingOptions, durations, editTyping, makeTypingWords, normalizeTypingText,
+  combineKeys, defaultTypingOptions, durations, editTyping, nextPassage, makeTypingWords, normalizeTypingText,
   typingModes, typingScore, weakKeys, wordCounts,
 } from "./typingPractice";
 import "./typingTrainer.css";
@@ -145,7 +145,17 @@ export default function TypingTrainer({ lang }) {
 }
 
 function TypingRound({ lang, options, problems, attempt, best, onRestart, onFinished }) {
-  const [words] = useState(() => attempt.words || makeTypingWords(typingText[lang], lang, options, problems));
+  const deckKey="deepstep-passages-v46:"+lang;
+  const [selection]=useState(()=>{
+    if(attempt.words)return {words:attempt.words};
+    if(options.mode==="passage"){
+      const seen=read(deckKey,[]);
+      return nextPassage(typingText[lang],Array.isArray(seen)?seen:[]);
+    }
+    return {words:makeTypingWords(typingText[lang],lang,options,problems)};
+  });
+  useEffect(()=>{if(selection.seen)save(deckKey,selection.seen)},[deckKey,selection]);
+  const {words}=selection;
   const [round, setRound] = useState(initialRound);
   const [focused, setFocused] = useState(false);
   const [composition, setComposition] = useState(null);

@@ -22,15 +22,17 @@ export default function Economy(){
  const loaded=!!data;
  useEffect(()=>{if(loaded&&location.hash==="#fleet")document.getElementById("fleet")?.scrollIntoView()},[loaded]);
  async function load(body,quiet=false){
-   if(pending.current)return;
-   pending.current=true;
+   if(pending.current && (quiet || !pending.current.quiet))return;
+   const request={quiet};
+   pending.current=request;
    if(!quiet){wait(true);say("")}
    try{
      const r=await api("/orbit/?economy=1",body?{method:"POST",body:{action:"economy",revision:data.revision,...body}}:{});
+     if(pending.current!==request)return;
      set(r);tick(r.seconds);warn("");
      if(body)say(messages[body.op]);
-   }catch(e){warn(e.status===400?e.message:"Не удалось получить данные. Обнови склад перед повтором.")}
-   finally{pending.current=false;wait(false)}
+   }catch(e){if(pending.current===request)warn(e.status===400?e.message:"Не удалось получить данные. Обнови склад перед повтором.")}
+   finally{if(pending.current===request){pending.current=null;wait(false)}}
  }
  useEffect(()=>{
    load();

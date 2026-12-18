@@ -1,11 +1,53 @@
-.fleet46{scroll-margin-top:110px}
-.chart46,.ships46{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
-.chart46{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
-.chart46 div{padding:10px;border:1px dashed #a5bfff55;border-radius:14px;color:#bcc9ed}
-.chart46 [data-known=true]{background:#174443;border-color:#70eed0;color:white}
-.eco45 .ships46 article{padding:14px;background:#080f24;border-radius:16px;min-width:0}
-.sky46{border-radius:12px;background:radial-gradient(ellipse,#3765a788,transparent 69%),url('../assets/deepstep-nebula.webp') center/cover;text-align:center}
-.sky46 svg{width:105px;transform:rotate(-14deg)}
-.ships46 h3{margin:10px 0 4px;font-size:21px}
-.ships46 button,.ships46 progress{width:100%;accent-color:#74efdd}
-.fleet46 summary{margin-top:16px;cursor:pointer}
+.fleet46 {
+  scroll-margin-top: 110px;
+}
+.chart46,
+.ships46 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 12px;
+}
+.chart46 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+.chart46 div {
+  padding: 10px;
+  border: 1px dashed #a5bfff55;
+  border-radius: 14px;
+  color: #bcc9ed;
+}
+.chart46 [data-known="true"] {
+  background: #174443;
+  border-color: #70eed0;
+  color: white;
+}
+.eco45 .ships46 article {
+  padding: 14px;
+  background: #080f24;
+  border-radius: 16px;
+  min-width: 0;
+}
+.sky46 {
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse, #3765a788, transparent 69%),
+    url("../assets/deepstep-nebula.webp") center/cover;
+  text-align: center;
+}
+.sky46 svg {
+  width: 105px;
+  transform: rotate(-14deg);
+}
+.ships46 h3 {
+  margin: 10px 0 4px;
+  font-size: 21px;
+}
+.ships46 button,
+.ships46 progress {
+  width: 100%;
+  accent-color: #74efdd;
+}
+.fleet46 summary {
+  margin-top: 16px;
+  cursor: pointer;
+}

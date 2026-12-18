@@ -1,0 +1,89 @@
+.fleet17 {
+  color: #fff;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: #070d22;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  display: grid;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.fleet17 nav,
+.fleet17 footer {
+  text-align: center;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  display: flex;
+}
+.fleet17 button {
+  color: #fff;
+  background: #212d50;
+  border: 1px solid #6775ac;
+  border-radius: 18px;
+  min-height: 44px;
+  padding: 10px 14px;
+}
+.arena17 {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background:
+    linear-gradient(#080c2566, #070f2888),
+    url(../assets/deepstep-nebula.webp) 50% / cover;
+  position: relative;
+  overflow: hidden;
+}
+.arena17 strong {
+  text-align: center;
+  pointer-events: none;
+  padding: 10px;
+  display: block;
+}
+.arena17 .gate17,
+.pilot17,
+.comet17 {
+  border-radius: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.arena17 .gate17 {
+  aspect-ratio: 1;
+  background: #0b1028aa;
+  width: clamp(44px, 9vmin, 82px);
+}
+.gate17[aria-current="true"] {
+  border: 3px solid #7bfff0;
+  box-shadow:
+    0 0 19px #65fff488,
+    inset 0 0 14px #65fff488;
+}
+.pilot17,
+.comet17 {
+  pointer-events: none;
+  width: clamp(36px, 8vmin, 70px);
+}
+.comet17 {
+  color: #ffda84;
+  text-align: center;
+  text-shadow: 0 0 13px orange;
+  font-size: 38px;
+}
+.pilot17 small {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #09122bdf;
+  border-radius: 6px;
+  max-width: 100px;
+  padding: 2px 6px;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  overflow: hidden;
+  transform: translate(-50%);
+}
