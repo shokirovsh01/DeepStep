@@ -1,3 +1,12 @@
+.week49 progress{display:block;width:100%;accent-color:#a898ff;margin:8px 0 15px}
+.week49 article{min-width:0}
+.week49 button{width:100%}
+@media(min-width:1000px){.week49{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.week49> :is(small,p,h2){grid-column:1/-1}.week49 article p{min-height:3em}}
+.poll48 article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.poll48 progress{width:100%;accent-color:#76efd4;min-width:0}
+.poll48 button{grid-column:2;grid-row:1/4}
+.poll48 button[aria-pressed=true]{background:#92f3df;color:#112039}
+@media(max-width:600px){.poll48 article{display:flex;flex-direction:column;align-items:stretch}}
 .alliance47 .base47,
 .modules47,
 .alliance47 form {

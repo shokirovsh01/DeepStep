@@ -14,6 +14,7 @@ const goods = {
   core: "Ядро",
 };
 const labels = {
+  supplies:"Снабжение",variety:"Разные материалы",research:"Научный прорыв",
   ...goods,
   lab: "Лаборатория",
   dock: "Верфь",
@@ -23,6 +24,7 @@ const labels = {
   signal: "Сигнал пульсара",
 };
 const actions = {
+  claim_week:"Награда недели",
   deposit: "Вклад",
   build: "Строительство",
   start: "Запуск",
@@ -297,6 +299,37 @@ function Base() {
               </div>
             </section>
           )}
+          {d.weekly && <section className="week49">
+            <small>ОБНОВЛЕНИЕ · {new Date(d.weekly.end*1000).toLocaleString("ru")}</small>
+            <h2>Задания недели</h2>
+            <p>Участвует весь альянс. Любой участник может забрать награду на общий склад до начала новой недели.</p>
+            {Object.entries(d.goals).map(([id,[goal,reward]])=>{
+              const value=id==="variety"?d.weekly.materials.length:d.weekly[id];
+              const done=d.weekly.claimed.includes(id);
+              return <article key={id}>
+                <strong>{labels[id]}</strong>
+                <p>{{supplies:"Внести ресурсы",variety:"Внести разные виды ресурсов",research:"Завершить исследование"}[id]} · {Math.min(value,goal)} / {goal}</p>
+                <progress aria-label={labels[id]} value={Math.min(value,goal)} max={goal}/>
+                <button className="primary45" data-week={id} disabled={busy||done||value<goal} onClick={()=>sync({op:"claim_week",key:id,start:d.weekly.start})}>{done?"На складе":"Забрать"} · {list(reward)}</button>
+              </article>
+            })}
+          </section>}
+          {d.poll && <section className="poll48">
+            <small>СОВЕТ АЛЬЯНСА · {d.poll.total} / {d.members}</small>
+            <h2>Что построим дальше?</h2>
+            <p>Выбери один модуль. Голос можно изменить или снять. Капитан решает, на что потратить ресурсы. После постройки голосование начнётся заново.</p>
+            {Object.values(d.levels).every(n=>n===3)&&<strong>Все модули достигли высшего уровня.</strong>}
+            {Object.entries(d.costs).filter(([k])=>d.levels[k]<3).map(([k,cost])=>{
+              const mine=d.poll.mine===k;
+              const missing=Object.entries(cost).filter(([id,n])=>d.stock[id]<n);
+              return <article key={k}>
+                <strong>{labels[k]} · Ур. {d.levels[k]+1}</strong>
+                <progress aria-label={labels[k]} max={d.members} value={d.poll.counts[k]}/>
+                <small>{d.poll.counts[k]} из {d.members} · {missing.length?"Не хватает "+missing.map(([id,n])=>goods[id]+" × "+(n-d.stock[id])).join(", "):"Ресурсы собраны"}</small>
+                <button disabled={busy} data-vote={k} aria-pressed={mine} onClick={()=>sync({op:mine?"withdraw":"vote",key:k})}>{mine?"Снять голос":"Голосовать"}</button>
+              </article>
+            })}
+          </section>}
           <h2>Строительство и исследования</h2>
           <div className="modules47">
             {Object.entries(d.missions).map(([id, [k, cost, reward, sec]]) => {

@@ -44,6 +44,54 @@ class AllianceTests(APITestCase):
             self.act(self.a,"finish","dust",status=400)
             self.assertEqual(self.read(self.a)["discoveries"],{"dust":1})
 
+    def test_poll(self):
+        self.act(self.a,"vote","lab")
+        self.act(self.b,"vote","dock")
+        self.act(self.b,"vote","lab")
+        poll=self.read(self.a)["poll"]
+        self.assertEqual((poll["counts"]["lab"],poll["total"]),(2,2))
+        self.act(self.b,"withdraw","lab")
+        self.act(self.b,"withdraw","lab",status=400)
+        self.act(self.c,"vote","lab",status=403)
+        self.act(self.a,"vote","unknown",status=400)
+        self.assertNotIn("votes",self.read(self.b))
+        self.mission()
+        self.assertEqual(self.read(self.b)["poll"]["total"],0)
+
+    def test_departed_vote(self):
+        self.act(self.b,"vote","dish")
+        ClanSeat.objects.filter(user=self.b).delete()
+        self.assertEqual(self.read(self.a)["poll"]["total"],0)
+
+    def claim(self,user,key,status=200,start=None):
+        d=self.read(user)
+        r=self.client.post(self.url,dict(clan=self.clan.pk,revision=d["revision"],op="claim_week",
+                           key=key,start=start or d["weekly"]["start"]),format="json")
+        self.assertEqual(r.status_code,status,r.data)
+        return r.data
+
+    def test_week(self):
+        self.claim(self.b,"supplies",400)
+        self.mission()
+        self.claim(self.a,"variety")
+        self.assertEqual(self.claim(self.b,"supplies")["stock"]["fuel"],3)
+        self.claim(self.a,"supplies",400)
+        self.act(self.b,"join","dust")
+        with patch("apps.accounts.alliance.timezone.now",return_value=timezone.now()+timedelta(minutes=1)):
+            self.act(self.a,"finish","dust")
+            self.assertEqual(self.claim(self.a,"research")["stock"]["core"],1)
+            self.claim(self.b,"research",400)
+
+    def test_rollover(self):
+        start=self.act(self.a,"deposit","ore",20)["weekly"]["start"]
+        with patch("apps.accounts.alliance.timezone.now",return_value=timezone.now()+timedelta(days=7)):
+            d=self.read(self.a)
+            self.assertEqual(d["weekly"]["supplies"],0)
+            self.assertEqual(d["stock"]["ore"],20)
+            self.act(self.b,"deposit","ore",20)
+            self.claim(self.b,"supplies",400,start)
+            self.claim(self.b,"supplies")
+
     def test_abort(self):
         self.mission()
         self.act(self.b,"abort","dust",status=403)

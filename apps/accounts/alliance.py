@@ -21,6 +21,21 @@ MISSIONS = {
 }
 
 
+WEEKLY = {
+    "supplies": (20, {"fuel": 3}),
+    "variety": (2, {"alloy": 2}),
+    "research": (1, {"core": 1}),
+}
+
+
+def week_state(state, now):
+    monday = now - (now + 3*86400) % (7*86400)
+    if state.get("weekly", {}).get("start") != monday:
+        state["weekly"] = dict(start=monday, end=monday+7*86400,
+                               supplies=0, materials=[], research=0, claimed=[])
+    return state["weekly"]
+
+
 def take(stock, cost):
     economy.require(all(stock[k]>=n for k,n in cost.items()), "Не хватает ресурсов на складе базы.")
     for k,n in cost.items():
@@ -42,10 +57,14 @@ def view(user, body=None):
     if not clan or not clan.seats.filter(pk=seat.pk).exists():
         raise PermissionDenied()
     owner=clan.owner_id==user.pk
-    members=clan.seats.filter(user__is_active=True).count()
+    voters=set(map(str,clan.seats.filter(user__is_active=True).values_list("pk",flat=True)))
+    members=len(voters)
     base,_=AllianceBase.objects.get_or_create(clan=clan)
     s=base.state or dict(stock=dict.fromkeys(economy.GOODS,0),levels=dict.fromkeys(MODULES,0),
                          active=None,discoveries={},log=[])
+    week=week_state(s,now)
+    votes={v:k for v,k in s.pop("votes",{}).items() if v in voters}
+    voter=str(seat.pk)
     costs={k:{g:n*(1+s["levels"][k]) for g,n in recipe.items()} for k,recipe in MODULES.items()}
     orbit,_=Orbit.objects.get_or_create(user=user)
     e=economy.ledger(orbit,economy.friends(user.pk),now)
@@ -61,16 +80,34 @@ def view(user, body=None):
         if op in ("build","start","abort") and not owner:
             raise PermissionDenied()
         qty=1
-        if op=="deposit":
+        if op=="claim_week":
+            economy.require(body.get("start")==week["start"] and key in WEEKLY and key not in week["claimed"])
+            goal,reward=WEEKLY[key]
+            progress=len(week["materials"]) if key=="variety" else week[key]
+            economy.require(progress>=goal)
+            for resource,n in reward.items():
+                s["stock"][resource]+=n
+            week["claimed"].append(key)
+        elif op=="vote":
+            economy.require(key in MODULES and s["levels"][key]<3)
+            votes[voter]=key
+        elif op=="withdraw":
+            economy.require(key==votes.get(voter))
+            del votes[voter]
+        elif op=="deposit":
             qty=body.get("qty")
             economy.require(key in economy.GOODS and type(qty) is int and 1<=qty<=9999)
             economy.spend(e,{key:qty})
             economy.save(orbit)
             s["stock"][key]+=qty
+            week["supplies"]+=qty
+            if key not in week["materials"]:
+                week["materials"].append(key)
         elif op=="build":
             economy.require(key in MODULES and s["levels"][key]<3)
             take(s["stock"],costs[key])
             s["levels"][key]+=1
+            votes.clear()
         elif op=="start":
             economy.require(not active and key in MISSIONS)
             module,cost,reward,seconds=MISSIONS[key]
@@ -92,12 +129,15 @@ def view(user, body=None):
                 economy.require(active["end"]<=now and len(active["crew"])>=active["need"])
                 for k,n in active["reward"].items():
                     s["stock"][k]+=n
+                week["research"]+=1
                 s["discoveries"][key]=s["discoveries"].get(key,0)+1
                 s["active"]=None
         else:
             raise ValidationError({"detail":"Неизвестная операция."})
         event=dict(name=user.username,op=op,key=key,qty=qty,at=now)
-        s["log"]=[event]+s["log"][:29]
+        s["votes"]=votes
+        if op not in ("vote","withdraw"):
+            s["log"]=[event]+s["log"][:29]
         if not AllianceBase.objects.filter(pk=base.pk,version=base.version).update(state=s,version=base.version+1):
             raise ValidationError({"detail":"Обнови базу и повтори действие."})
         return Response({"ok":True},headers=headers)
@@ -105,7 +145,9 @@ def view(user, body=None):
         a=s["active"]
         a["joined"]=user.pk in a["crew"]
         a["crew"]=len(a["crew"])
-    return Response(dict(**s,now=now,clan=clan.pk,title=clan.title,owner=owner,members=members,
+    poll=dict(mine=votes.get(voter),total=len(votes),
+              counts={k:sum(value==k for value in votes.values()) for k in MODULES})
+    return Response(dict(**s,goals=WEEKLY,poll=poll,now=now,clan=clan.pk,title=clan.title,owner=owner,members=members,
         personal=economy.free(e),revision=base.version,costs=costs,missions=MISSIONS),headers=headers)
 
 
