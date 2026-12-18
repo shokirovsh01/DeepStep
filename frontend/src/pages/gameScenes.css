@@ -1,0 +1,183 @@
+.game-preview-fog {
+  --art: url("./world-games.svg");
+  --shift: 0deg;
+  --side: 1;
+}
+.game-preview-chess {
+  --art: url("./world-games.svg");
+  --shift: 44deg;
+  --side: -1;
+}
+.game-preview-cup {
+  --art: url("./world-games.svg");
+  --shift: 105deg;
+  --side: 1;
+}
+.game-preview-tactics {
+  --art: url("./world-games.svg");
+  --shift: 188deg;
+  --side: -1;
+}
+.game-preview-four {
+  --art: url("./world-games.svg");
+  --shift: 272deg;
+  --side: 1;
+}
+.game-preview-draughts {
+  --art: url("./world-games.svg");
+  --shift: 322deg;
+  --side: -1;
+}
+.game-preview-links {
+  --art: url("./world-languages.svg");
+  --shift: 0deg;
+  --side: 1;
+}
+.game-preview-pairs {
+  --art: url("./world-languages.svg");
+  --shift: 44deg;
+  --side: -1;
+}
+.game-preview-sea {
+  --art: url("./world-languages.svg");
+  --shift: 105deg;
+  --side: 1;
+}
+.game-preview-mirror {
+  --art: url("./world-languages.svg");
+  --shift: 188deg;
+  --side: -1;
+}
+.game-preview-cafe {
+  --art: url("./world-languages.svg");
+  --shift: 272deg;
+  --side: 1;
+}
+.game-preview-cities {
+  --art: url("./world-community.svg");
+  --shift: 0deg;
+  --side: 1;
+}
+.game-preview-spyclass {
+  --art: url("./world-community.svg");
+  --shift: 44deg;
+  --side: -1;
+}
+.game-preview-arena {
+  --art: url("./world-community.svg");
+  --shift: 105deg;
+  --side: 1;
+}
+.game-preview-network {
+  --art: url("./world-community.svg");
+  --shift: 188deg;
+  --side: -1;
+}
+.game-preview-duel {
+  --art: url("./world-community.svg");
+  --shift: 272deg;
+  --side: 1;
+}
+.game-preview-maker {
+  --art: url("./world-assistant.svg");
+  --shift: 0deg;
+  --side: 1;
+}
+.game-preview-sudoku {
+  --art: url("./world-assistant.svg");
+  --shift: 44deg;
+  --side: -1;
+}
+.game-preview-crossword {
+  --art: url("./world-assistant.svg");
+  --shift: 105deg;
+  --side: 1;
+}
+.game-preview-code {
+  --art: url("./world-assistant.svg");
+  --shift: 188deg;
+  --side: -1;
+}
+.game-preview-balance {
+  --art: url("./world-assistant.svg");
+  --shift: 272deg;
+  --side: 1;
+}
+.game-preview-airlock {
+  --art: url("./world-work.svg");
+  --shift: 0deg;
+  --side: 1;
+}
+.game-preview-hockey {
+  --art: url("./world-work.svg");
+  --shift: 44deg;
+  --side: -1;
+}
+.game-preview-echo {
+  --art: url("./world-work.svg");
+  --shift: 105deg;
+  --side: 1;
+}
+.game-preview-pulse {
+  --art: url("./world-work.svg");
+  --shift: 188deg;
+  --side: -1;
+}
+.game-preview-knowledge {
+  --art: url("./world-study.svg");
+  --shift: 0deg;
+  --side: 1;
+}
+.game-preview-logiccup {
+  --art: url("./world-study.svg");
+  --shift: 44deg;
+  --side: -1;
+}
+.game-preview-survivor {
+  --art: url("./world-study.svg");
+  --shift: 105deg;
+  --side: 1;
+}
+.game-preview-jumper {
+  --art: url("./world-study.svg");
+  --shift: 188deg;
+  --side: -1;
+}
+.game-preview-orbit {
+  --art: url("./world-study.svg");
+  --shift: 272deg;
+  --side: 1;
+}
+html .ds-arcade .game-card .scene47 {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #08132d !important;
+  color: #f1f8ff;
+}
+.scene47::before {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  background:
+    linear-gradient(#090c2415, #05092177),
+    var(--art) center 57% / cover;
+  filter: hue-rotate(var(--shift));
+  transform: scaleX(var(--side));
+  z-index: -1;
+}
+html .ds-arcade .game-card .scene47 span {
+  font-size: 32px;
+  background: #0b102ab8;
+  border: 1px solid #ffffff69;
+  box-shadow: 0 6px 20px #06082b80;
+  color: #f1f8ff;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .scene47::before {
+    transition: scale 0.45s ease;
+  }
+  .game-card:hover .scene47::before {
+    scale: 1.08;
+  }
+}

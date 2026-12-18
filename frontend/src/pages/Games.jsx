@@ -1,3 +1,4 @@
+import "./gameScenes.css";
 import CatalogBar from "../components/CatalogBar";
 import {useCatalog} from "../components/useCatalog";
 import Mission from "../games/Missions";
@@ -106,7 +107,7 @@ export default function Games() {
             to={"/games/" + item.id}
             className={"game-card tone-" + item.tone + (missions.includes(item)?" mission-card":"")}
           >
-            <div aria-hidden="true" className={"game-preview game-preview-" + item.id}>
+            <div aria-hidden="true" className={"game-preview game-preview-" + item.id + (missions.includes(item)?"":" scene47")}>
               <span>{item.symbol}</span>
             </div>
             <div className="space-y-1 p-4">

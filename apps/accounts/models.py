@@ -262,6 +262,12 @@ class Clan(models.Model):
     invites = models.ManyToManyField(User, related_name="clan_invites")
 
 
+class AllianceBase(models.Model):
+    clan = models.OneToOneField(Clan, on_delete=models.CASCADE)
+    version = models.PositiveIntegerField(default=0)
+    state = models.JSONField(default=dict)
+
+
 class ColonyEvent(models.Model):
     clan = models.ForeignKey(Clan, on_delete=models.CASCADE)
     player = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)

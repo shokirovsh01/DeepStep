@@ -35,6 +35,7 @@ function Hall(){
  return <section className="crew clans">
   <header>
     <Link to="/galaxy/community">← Сообщество</Link> · <Link to="/league">Звёздная лига →</Link>
+    <Link className="choice-pill" to="/alliance">✦ База альянса</Link>
     <h1>{clan?clan.emblem+" "+clan.title:"Кланы"}</h1>
     <p>В рейтинг идёт опыт действующих участников с момента вступления. У каждого игрока один клан.</p>
     {!data && (message ? <button type="button" onClick={()=>{say("");reload(n=>n+1)}}>Загрузить клан ещё раз</button> : <p role="status">Загружаю клан…</p>)}

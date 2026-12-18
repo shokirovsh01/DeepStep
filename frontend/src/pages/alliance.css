@@ -1,0 +1,38 @@
+.alliance47 .base47,
+.modules47,
+.alliance47 form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  align-items: center;
+}
+.alliance47 form {
+  align-items: end;
+}
+.alliance47 form label {
+  margin: 0;
+}
+.alliance47 section a {
+  color: #9cf9ec;
+}
+.alliance47 .station47 {
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}
+.alliance47 .modules47 {
+  align-items: stretch;
+}
+.alliance47 h3 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+.alliance47 .modules47 button {
+  width: 100%;
+}
+.alliance47 .modules47 section {
+  margin: 0;
+}
+.alliance47 .modules47 {
+  margin-top: 14px;
+}

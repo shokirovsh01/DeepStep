@@ -45,6 +45,7 @@ from .voyages import Voyages
 from .friends import FriendsView
 from .channels import Directory, ChannelView
 from .clans import ClanView
+from .alliance import Alliance
 from .colony import Colony
 from .league import LeagueView
 from .social import SocialView
@@ -70,6 +71,7 @@ urlpatterns = [
     path("social/", SocialView.as_view()),
     path("league/", LeagueView.as_view()),
     path("clans/colony/", Colony.as_view()),
+    path("clans/alliance/", Alliance.as_view()),
     path("clans/", ClanView.as_view()),
     path("friends/<int:pk>/", DirectChatView.as_view()),
     path("channels/", Directory.as_view()),

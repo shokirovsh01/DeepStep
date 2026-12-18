@@ -1,4 +1,5 @@
 import {documentFor} from "./siteDocument";
+import {studioZip} from "./studioZip";
 import Hosting from "./Hosting";
 import Versions from "./Versions.jsx";
 import {useVersions} from "./useVersions";
@@ -54,7 +55,7 @@ export default function Studio({storage}){
  function save(next){
    update(next);
    try{localStorage.setItem(storage,JSON.stringify(next));say("Сохранено на устройстве")}
-   catch{say("Не удалось сохранить. Скачай HTML до выхода.")}
+   catch{say("Не удалось сохранить. Скачай ZIP до выхода.")}
  }
  useEffect(()=>{
    function receive(e){
@@ -80,20 +81,22 @@ export default function Studio({storage}){
  function add(){
    const name=prompt("Имя файла CSS или JS, например theme.css")?.trim();
    if(!name)return;
-   if(!/^[a-zA-Z0-9_-]{1,45}\.(css|js)$/.test(name)||files.some(f=>f.name===name))return say("Выбери уникальное имя с расширением .css или .js");
+   if(!/^[a-zA-Z0-9_-]{1,45}\.(css|js)$/.test(name)||files.some(f=>f.name.toLowerCase()===name.toLowerCase()))return say("Выбери уникальное имя с расширением .css или .js");
    save([...files,{name,code:""}]);select(files.length);
  }
  function download(){
+  try{
    const link=document.createElement("a");
-   const html=documentFor(files,false);
-   link.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
-   link.download="DeepStep.html";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+   link.href=URL.createObjectURL(new Blob([studioZip(files)],{type:"application/zip"}));
+   link.download="DeepStep.zip";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+   say("Распакуй DeepStep.zip и открой index.html");
+  }catch(e){say(e.message||"Не удалось создать ZIP")}
  }
  return <section className="ds-studio">
   <header><h2>Веб-мастерская</h2><button className="go" onClick={()=>run(files)}>▶ Запустить</button>
    <button disabled={!preview&&!live} onClick={()=>{render(null);toggle(false);log([])}}>Стоп</button>
    <label><input type="checkbox" checked={live} onChange={e=>toggle(e.target.checked)}/> Автозапуск</label>
-   <button onClick={download}>Скачать HTML</button></header>
+   <button onClick={download}>Скачать ZIP</button></header>
   <p>CSS и JavaScript подключаются по порядку вкладок. Пиши HTML для тела страницы. Внешние ресурсы отключены.</p>
   <Hosting files={files} restore={next=>{toggle(false);render(null);log([]);select(0);save(next)}}/>
   <nav aria-label="Файлы проекта">{files.map((f,i)=><button key={f.name} aria-pressed={index===i} onClick={()=>select(i)}>{f.name}</button>)}<button onClick={add}>+ Файл</button></nav>
