@@ -1,0 +1,22 @@
+.school .school-class{display:grid;gap:6px;margin:12px 0;padding:18px;border-radius:16px;background:linear-gradient(125deg,#648cee22,#98bdfa0a);border:1px solid #978be755;text-decoration:none}
+.school .school-class:hover{border-color:#998ae8}
+.school summary{cursor:pointer;font-weight:700;padding-block:10px}
+.school select{max-width:100%;padding:10px;border-radius:12px;color:inherit;background:var(--surface,#232547)}
+.school :is(label,input,article,details){min-width:0;overflow-wrap:anywhere}
+.school .school-certificate{text-align:center;border:2px solid #d5ae67;background-image:radial-gradient(ellipse at top,#af8a492a,transparent);padding:clamp(18px,6vw,80px)}
+.school-certificate img{margin:24px auto;display:block}
+@media print{body:has(.school-certificate) *{visibility:hidden}body .school-certificate,body .school-certificate *{visibility:visible}.school-certificate{position:absolute;inset:0;color:black;background:white}.school-certificate button{display:none}}
+.school p{white-space:pre-wrap}
+.school form{margin-block:18px}
+.school-table{overflow:auto}
+.school table{width:100%;text-align:left;border-collapse:collapse}
+.school :is(td,th){padding:12px;border-bottom:1px solid #9196ca66;min-width:96px;white-space:pre-wrap}
+#school-print{display:none}
+@media print{
+ body:has(>#school-print)>:not(#school-print){display:none!important}
+ body:has(>#school-print),#school-print,#school-print *{overflow:visible!important;max-height:none!important;height:auto!important;background:white!important;color:black!important}
+ #school-print{display:block!important;border:0;padding:0}
+ #school-print table{width:100%;border-collapse:collapse;table-layout:fixed}
+ #school-print :is(td,th){border:1px solid #888;padding:6px;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}
+ #school-print tr{break-inside:avoid}
+}

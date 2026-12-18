@@ -1,0 +1,28 @@
+.deepstep-galaxy[data-sky] {--clouds:linear-gradient(transparent,transparent);--shine:#d2afff}
+.deepstep-galaxy[data-sky=polar] {--clouds:radial-gradient(ellipse at 23% 68%,#19efcc66,transparent 50%),linear-gradient(133deg,#06182ebf,#076d8055,#021626cc);--shine:#8bffe6}
+.deepstep-galaxy[data-sky=sunset] {--clouds:radial-gradient(ellipse at 73% 35%,#ffad4477,transparent 46%),linear-gradient(28deg,#27061cc9,#ac29485c,#291438aa);--shine:#ffc58a}
+.deepstep-galaxy[data-light=ice]{--shine:#78edff}
+.deepstep-galaxy[data-light=gold]{--shine:#ffce77}
+.deepstep-galaxy[data-sky] :is(.deep-sky,.galaxy-nebula,.outer-dust)::after{content:"";position:absolute;inset:0;background:var(--clouds);pointer-events:none}
+.deepstep-galaxy[data-sky] .outer-dust::after{opacity:.48}
+.deepstep-galaxy[data-light]:not([data-light=auto]) .transit .terra{box-shadow:inset -4px 5px 14px #fff8,0 0 34px var(--shine)}
+.deepstep-galaxy[data-light]:not([data-light=auto]) .transit nav a{--tone:var(--shine)!important}
+
+.galaxy-top-actions:has(.tune-sky){flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.sky-style{margin:auto;padding:0;color:#f6f4ff;background:#101529;border:1px solid #494669;border-radius:22px;width:min(420px,94vw);max-height:90svh;overflow:auto;text-align:left}
+.sky-style::backdrop{background:#020419a6}
+.sky-style>div{padding:20px}
+.sky-style h2{font-size:1.25rem;font-weight:750;margin-bottom:14px}
+.sky-sample{height:96px;border-radius:14px;background:var(--clouds),url(../assets/deepstep-nebula.webp) center 46%/cover;display:grid;place-items:center}
+.sky-sample i{width:56px;height:56px;border-radius:50%;background:radial-gradient(at 25% 25%,white,var(--shine) 18%,#100f29 65%);box-shadow:0 0 22px var(--shine)}
+.sky-style fieldset{margin:14px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;min-width:0}
+.sky-style legend{padding-bottom:6px;color:#cac6e0}
+.sky-style button{color:#e2e5ff;background:#212943;border-radius:12px;min-height:44px;font-size:.86rem;padding:6px;overflow-wrap:anywhere}
+.sky-style button[aria-pressed=true],.sky-style footer button:last-child{background:var(--shine);color:#11162a;font-weight:700}
+.sky-style footer{display:flex;justify-content:space-between;margin-top:20px}
+.sky-style footer button{padding:9px 16px}
+@media(max-width:600px){.galaxy-top:has(.tune-sky) .galaxy-brand span{display:none}.galaxy-top .tune-sky{min-width:38px}}
+@media(max-width:600px){
+ .galaxy-top .replay-caption{display:none}
+ .galaxy-top button:has(.replay-caption){min-width:38px}
+}

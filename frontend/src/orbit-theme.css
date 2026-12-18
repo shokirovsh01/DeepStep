@@ -1,0 +1,143 @@
+:is(.site-shell, .app-shell) {
+  --canvas: #efedf8;
+  --chrome: #fcfaff;
+  --line: #d2c8e5;
+  --ink: #211934;
+  --muted: #554968;
+  --surface-hover: #f0e9fb;
+  --selected: #e9e0f9;
+  --selected-ink: #432777;
+  --mark: #633b99;
+  --mark-ink: #fff;
+  --orbit-sky: #f6ecfcf5;
+  --orbit-sky-edge: #ecebfcdd;
+  --orbit-shade: #28144120;
+  --depth: 0 13px 30px #2d154019;
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--orbit-sky) 0, var(--orbit-sky-edge) 300px, var(--canvas) 780px),
+    url("./assets/deepstep-nebula.webp") center top / 100% auto no-repeat var(--canvas);
+}
+.dark :is(.site-shell, .app-shell) {
+  --canvas: #090d20;
+  --chrome: #161934;
+  --line: #38395f;
+  --ink: #f5f0ff;
+  --muted: #bdb5d5;
+  --surface-hover: #242447;
+  --selected: #342654;
+  --selected-ink: #f2e7ff;
+  --mark: #d8b8ff;
+  --mark-ink: #291641;
+  --orbit-sky: #090b1ac9;
+  --orbit-sky-edge: #12122dba;
+  --orbit-shade: #baa0fc27;
+  --depth: 0 13px 35px #02041499;
+}
+.site-shell .site-sidebar, .app-shell .app-tabs {
+  background: radial-gradient(ellipse at 35% -12%, var(--orbit-shade), transparent 57%), var(--chrome);
+}
+.site-shell .site-topbar, .app-shell .app-top {
+  background: color-mix(in srgb, var(--canvas) 87%, var(--chrome));
+}
+.site-shell .site-link.active {
+  background: linear-gradient(105deg, var(--selected), color-mix(in srgb, var(--selected) 45%, var(--chrome)));
+}
+.site-shell .site-link.active::after { box-shadow: 0 0 11px var(--mark); }
+.site-shell .site-nav-label { color: color-mix(in srgb, var(--mark) 62%, var(--muted)); }
+.site-shell .site-sidebar-brand { display: grid; justify-items: start; gap: .9rem; }
+.site-galaxy-link {
+  display: inline-flex;
+  gap: .55rem;
+  align-items: center;
+  justify-content: center;
+  padding: .48rem .65rem;
+  min-height: 43px;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--mark) 55%, var(--line));
+  border-radius: .85rem;
+  background: linear-gradient(120deg, var(--selected), var(--chrome));
+  color: var(--selected-ink);
+  font-weight: 730;
+  font-size: .8rem;
+}
+.site-galaxy-link svg { width: 18px; height: 18px; flex: none; color: var(--mark); }
+.site-galaxy-link:hover { border-color: var(--mark); }
+
+.orbit-trail {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 .9rem;
+  color: var(--mark);
+  font-size: .78rem;
+  font-weight: 710;
+}
+.orbit-trail a {
+  min-height: 33px;
+  display: inline-flex;
+  align-items: center;
+  gap: .34rem;
+  padding: .3rem .63rem;
+  border-radius: 999px;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+}
+.orbit-trail a:hover { border-color: var(--mark); }
+.orbit-trail svg { width: 15px; height: 15px; }
+.orbit-trail-line { width: .8rem; height: 1px; background: var(--mark); opacity: .7; }
+
+:is(.site-shell, .app-shell) .section-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-color: color-mix(in srgb, var(--tone-edge, var(--mark)) 39%, var(--line));
+  background: radial-gradient(ellipse at 87% 22%, color-mix(in srgb, var(--tone-edge, var(--mark)) 25%, transparent), transparent 52%),
+    linear-gradient(120deg, var(--chrome) 44%, var(--selected));
+  box-shadow: var(--depth);
+}
+:is(.site-shell, .app-shell) .section-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -5%;
+  top: -95%;
+  width: min(72%, 640px);
+  height: 295%;
+  transform: rotate(-28deg);
+  background: repeating-radial-gradient(ellipse at center, transparent 0 20px, var(--orbit-shade) 21px 22px, transparent 23px 34px);
+  mask-image: linear-gradient(90deg, transparent, #000 25%);
+  pointer-events: none;
+}
+:is(.site-shell, .app-shell) .section-intro .learning-icon {
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tone-edge, var(--mark)) 72%, var(--line));
+  box-shadow: 0 0 22px var(--orbit-shade);
+}
+:is(.site-shell, .app-shell) :is(.glass-panel, .home-format-link, .home-tool-link, .study-tool-card, .app-menu-tile, .desk-progress, .topic-card, .game-card) {
+  border-color: var(--line);
+  background-color: var(--chrome);
+}
+:is(.site-shell, .app-shell) :is(.home-format-link, .home-tool-link, .study-tool-card, .app-menu-tile, .topic-card, .game-card):hover {
+  border-color: color-mix(in srgb, var(--mark) 58%, var(--line));
+}
+.home-hero, .app-study .app-study-hero { border: 1px solid #b093d67d; background-color: #101229; }
+.home-hero::after {
+  background: linear-gradient(90deg, #101229 4%, #101229 27%, #1a1431ee 43%, #1c143854 68%, transparent 88%),
+    radial-gradient(ellipse at 70% 90%, #563b8770, transparent 68%);
+}
+:is(.site-shell, .app-shell) .home-hero .home-hero-primary { background: #e3caff; color: #241239; }
+:is(.site-shell, .app-shell) .home-hero .home-hero-primary:hover { background: #eedfff; }
+.home-hero .home-hero-galaxy { color: #f3e1ff; }
+.app-shell .app-main:has(.app-menu) > .orbit-trail { margin-bottom: .65rem; }
+.notification-bell { position: relative; display: inline-grid; place-items: center; min-width: 42px; }
+.notification-bell > svg { width: 19px; height: 19px; }
+.notification-bell > span {
+  position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding-inline: 3px;
+  display: grid; place-items: center; border-radius: 20px; background: #edd0ff; color: #291339;
+  font-size: 10px; line-height: 1; font-weight: 800;
+}
+@media (max-width: 760px) {
+  .home-desk-compact .home-hero::after { background: linear-gradient(90deg, #11132deb, #17152ccb 49%, #24183b27); }
+  .orbit-trail a { min-height: 40px; }
+}

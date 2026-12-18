@@ -5,6 +5,7 @@
 *.pyc
 db.sqlite3*
 backups
+.production-data
 media
 android
 frontend

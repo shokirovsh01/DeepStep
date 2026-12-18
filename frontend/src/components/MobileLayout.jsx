@@ -1,3 +1,5 @@
+import Winter from "../components/Winter";
+import SpaceRadio from "../components/SpaceRadio";
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
@@ -7,6 +9,9 @@ import { nativeApp } from "../context/useMobileLayout";
 import { LANGUAGES } from "../i18n/messages";
 import Dropdown from "./Dropdown";
 import QuickNavigation from "./QuickNavigation";
+import OrbitTrail from "./OrbitTrail";
+import NotificationBell from "./NotificationBell";
+import { galaxyCopy } from "../pages/galaxyData";
 import "./mobile.css";
 
 const paths = {
@@ -37,31 +42,53 @@ export default function MobileLayout() {
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
   const [available, setAvailable] = useState(() => navigator.onLine ? null : false);
   const section = pathname.split("/")[1];
-  const active = pathname === "/" || pathname === "/mobile" ? "home"
-    : study.includes(section) ? "study"
+  const active = pathname === "/dashboard" || pathname === "/mobile" ? "home"
+    : pathname === "/mobile/study" || study.includes(section) ? "study"
     : section === "my-work" ? "work"
     : section === "assistant" ? "assistant" : "profile";
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem("theme", theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#151923" : "#f3f5fa");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#090d20" : "#efedf8");
   }, [theme]);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => {
     let check;
     let timeout;
+    let retry;
+
+    function unavailable() {
+      setAvailable(false);
+      if (navigator.onLine && !document.hidden) {
+        retry = window.setTimeout(verify, 5000);
+      }
+    }
+
     function verify() {
       check?.abort();
       window.clearTimeout(timeout);
-      if (!navigator.onLine) { setAvailable(false); return; }
-      const signal = new AbortController();
-      check = signal;
-      const deadline = window.setTimeout(() => { setAvailable(false); signal.abort(); }, 4000);
+      window.clearTimeout(retry);
+      if (!navigator.onLine) {
+        setAvailable(false);
+        return;
+      }
+
+      const controller = new AbortController();
+      check = controller;
+      const deadline = window.setTimeout(() => {
+        controller.abort();
+        unavailable();
+      }, 12000);
       timeout = deadline;
-      api("/health/", { auth: false, signal: signal.signal })
-        .then((data) => { if (!signal.signal.aborted) setAvailable(data?.status === "ok" && data?.project === "DeepStep"); })
-        .catch(() => { if (!signal.signal.aborted) setAvailable(false); })
+
+      api("/health/", { auth: false, signal: controller.signal })
+        .then((data) => {
+          if (controller.signal.aborted) return;
+          if (data?.status === "ok" && data?.project === "DeepStep") setAvailable(true);
+          else unavailable();
+        })
+        .catch(() => { if (!controller.signal.aborted) unavailable(); })
         .finally(() => window.clearTimeout(deadline));
     }
     function foreground() { if (!document.hidden) verify(); }
@@ -72,6 +99,7 @@ export default function MobileLayout() {
     return () => {
       check?.abort();
       window.clearTimeout(timeout);
+      window.clearTimeout(retry);
       window.removeEventListener("online", verify);
       window.removeEventListener("offline", verify);
       document.removeEventListener("visibilitychange", foreground);
@@ -88,10 +116,10 @@ export default function MobileLayout() {
   }
 
   const tabs = [
-    ["home", "/mobile", t("mobile.tabHome")],
-    ["study", "/challenges", t("mobile.study")],
-    ["work", "/my-work", t("nav.my-work")],
-    ["assistant", "/assistant", t("mobile.ai")],
+    ["home", "/", galaxyCopy(lang).mapWord],
+    ["study", "/galaxy/study", t("mobile.study")],
+    ["work", "/galaxy/work", t("nav.my-work")],
+    ["assistant", "/galaxy/assistant", t("mobile.ai")],
     ["profile", "/mobile/menu", t("mobile.more")],
   ];
 
@@ -99,15 +127,15 @@ export default function MobileLayout() {
     <a className="site-skip" href="#main-content">{t("shell.skip")}</a>
     <header className="app-top">
       <div className="app-width app-top-inner">
-        <Link className="app-brand" to="/mobile"><img src="/favicon.svg?v=6" width="36" height="36" alt="" />DeepStep</Link>
+        <Link className="app-brand" to="/"><img src="/favicon.svg?v=6" width="36" height="36" alt="" />DeepStep</Link>
         <div className="app-actions">
           <QuickNavigation compact />
-          {user && <Link className="app-icon-btn" to="/notifications" aria-label={t("nav.notifications")}><MobileIcon name="bell" /></Link>}
-          <button className="app-icon-btn" type="button" aria-label={t(theme === "dark" ? "shell.light" : "shell.dark")} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><MobileIcon name={theme === "dark" ? "sun" : "moon"} /></button>
+          <><SpaceRadio className="app-icon-btn" /><NotificationBell className="app-icon-btn" /></>
+          <Winter className="app-icon-btn"/><button className="app-icon-btn" type="button" aria-label={t(theme === "dark" ? "shell.light" : "shell.dark")} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><MobileIcon name={theme === "dark" ? "sun" : "moon"} /></button>
         </div>
       </div>
     </header>
-    <main className="app-width app-main" id="main-content" tabIndex={-1}>
+    <main data-area={pathname.split("/")[1]} className="app-width app-main" id="main-content" tabIndex={-1}>
       {available === false && <div className="app-connection" role="status">
         <span>{t("mobile.offline")}</span>{nativeApp && <><a href="/offline-preview">Автономный режим</a><a href="/__android/settings">{t("mobile.server")}</a></>}
       </div>}
@@ -115,13 +143,13 @@ export default function MobileLayout() {
         <Dropdown label={t("shell.language")} value={lang} onChange={changeLanguage} options={LANGUAGES} />
         {nativeApp && <a className="app-settings" href="/__android/settings"><MobileIcon name="settings" />{t("mobile.server")}</a>}
       </div>}
+      <OrbitTrail pathname={pathname} />
       <Outlet />
     </main>
     <nav className="app-tabs" aria-label={t("shell.navigation")}>
       <div className="app-width app-tab-row">
         {tabs.map(([id, path, label]) => {
-          const needsAccount = !user && (id === "work" || id === "assistant");
-          return <Link key={id} to={needsAccount ? "/login" : path} state={needsAccount ? { next: path } : undefined} aria-current={active === id ? "page" : undefined}>
+          return <Link key={id} to={path} aria-current={active === id ? "page" : undefined}>
             <span className="app-tab-icon"><MobileIcon name={id} /></span><span>{label}</span>
           </Link>;
         })}
@@ -129,3 +157,4 @@ export default function MobileLayout() {
     </nav>
   </div>;
 }
+

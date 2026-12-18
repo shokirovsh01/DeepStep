@@ -1,7 +1,7 @@
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -108,6 +108,16 @@ class NoteDetailView(GenericAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class NotificationReadSerializer(serializers.Serializer):
+    id = serializers.IntegerField(min_value=1, max_value=2**63 - 1, required=False)
+    through_id = serializers.IntegerField(min_value=1, max_value=2**63 - 1, required=False)
+
+    def validate(self, values):
+        if len(values) > 1:
+            raise serializers.ValidationError("Choose one read operation.")
+        return values
+
+
 class NotificationListView(GenericAPIView):
     serializer_class = NotificationSerializer
     permission_classes = [IsAuthenticated]
@@ -115,12 +125,23 @@ class NotificationListView(GenericAPIView):
     @extend_schema(operation_id="notification_list")
     def get(self, request):
         notifications = Notification.objects.filter(user=request.user)
-        return Response(self.get_serializer(notifications, many=True).data)
+        if request.query_params.get("summary") == "1":
+            return Response({"unread": notifications.filter(is_read=False).count()}, headers={"Cache-Control": "no-store"})
+        return Response(self.get_serializer(notifications, many=True).data, headers={"Cache-Control": "no-store"})
 
-    @extend_schema(operation_id="notification_mark_read")
+    @extend_schema(operation_id="notification_mark_read", request=NotificationReadSerializer)
     def post(self, request):
-        Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
-        return Response({"status": "ok"})
+        form = NotificationReadSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        filters = form.validated_data
+        unread = Notification.objects.filter(user=request.user, is_read=False)
+        if "id" in filters:
+            unread.filter(pk=filters["id"]).update(is_read=True)
+        elif "through_id" in filters:
+            unread.filter(pk__lte=filters["through_id"]).update(is_read=True)
+        else:
+            unread.update(is_read=True)
+        return Response({"status": "ok", "unread": unread.count()}, headers={"Cache-Control": "no-store"})
 
 
 class PublicProfileView(GenericAPIView):

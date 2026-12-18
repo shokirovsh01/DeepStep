@@ -1,0 +1,474 @@
+.deepstep-galaxy {
+  --scene-gutter: clamp(20px, 5.2vw, 86px);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  background: #070a14;
+  color: #f6f3ff;
+  color-scheme: dark;
+  font-family: "Inter", system-ui, sans-serif;
+}
+.deepstep-galaxy :is(button, a):focus-visible { outline: 2px solid #f6e3ff; outline-offset: 4px; }
+.galaxy-nebula, .galaxy-vignette {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+}
+.galaxy-nebula {
+  inset: -16px;
+  background-color: #0a1025;
+  background-position: center 42%;
+  background-size: cover;
+  transform: translate(var(--parallax-x, 0px), var(--parallax-y, 0px));
+  transition: transform .44s ease-out;
+}
+.galaxy-vignette {
+  background:
+    linear-gradient(90deg, #070a14 0%, #070a14de 17%, #070a1466 47%, #080a1c22 78%),
+    linear-gradient(0deg, #070a14 0%, transparent 30%, transparent 78%, #070a14a0 100%);
+}
+
+.galaxy-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 var(--scene-gutter);
+  padding: max(18px, env(safe-area-inset-top)) 0 14px;
+  border-bottom: 1px solid #b9b2ef35;
+}
+.galaxy-brand, .galaxy-top-actions, .galaxy-control {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+}
+.galaxy-brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -.04em;
+}
+.galaxy-brand img { border-radius: 12px; }
+.galaxy-control {
+  justify-content: center;
+  padding: 0 13px;
+  min-height: 44px;
+  border: 1px solid #b9b2ef40;
+  border-radius: 12px;
+  background: #10142bca;
+  color: #ece9fc;
+  text-decoration: none;
+  font-size: .81rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.galaxy-control:hover { background: #24244d; border-color: #b9b2ef9c; }
+.galaxy-control svg { width: 17px; height: 17px; }
+.galaxy-control span { font-size: 1.15rem; }
+.galaxy-dismiss { width: 44px; padding: 0; font-size: 1.45rem; }
+
+.galaxy-content {
+  width: 100%;
+  max-width: 1700px;
+  margin: auto;
+  padding: clamp(28px, 6vh, 68px) var(--scene-gutter) max(35px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(260px, .82fr) minmax(0, 1.85fr);
+  grid-template-areas: "copy map" "selection map";
+  column-gap: clamp(10px, 2vw, 38px);
+  row-gap: 30px;
+  grid-template-rows: auto 1fr;
+}
+.galaxy-copy {
+  grid-area: copy;
+  align-self: end;
+  padding-top: clamp(6px, 9vh, 98px);
+}
+.galaxy-copy h1 {
+  max-width: 11ch;
+  margin: 0;
+  color: #fcfaff;
+  font-size: clamp(2.5rem, 5.9vw, 6.4rem);
+  font-weight: 780;
+  line-height: .99;
+  letter-spacing: -.08em;
+  text-wrap: balance;
+}
+.galaxy-copy p, .galaxy-selection p { color: #d1cce5; line-height: 1.6; }
+.galaxy-copy p { margin: 17px 0 0; max-width: 31ch; font-size: clamp(.9rem, 1.3vw, 1.13rem); }
+.galaxy-map {
+  grid-area: map;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: clamp(510px, 69vh, 740px);
+}
+.galaxy-coordinate {
+  position: absolute;
+  inset: 3%;
+  background: linear-gradient(#c5b6fc17 1px, transparent 1px), linear-gradient(90deg, #c5b6fc17 1px, transparent 1px);
+  background-size: 55px 55px;
+  mask-image: radial-gradient(ellipse, #000 5%, #000a 44%, #0000 74%);
+}
+.galaxy-orbits { position: absolute; inset: 0; transform: rotate(-22deg); pointer-events: none; }
+.galaxy-orbits i {
+  position: absolute;
+  top: 50%;
+  left: 53%;
+  translate: -50% -50%;
+  width: 91%;
+  height: 61%;
+  border: 1px solid #ccbbff64;
+  border-radius: 50%;
+  box-shadow: 0 0 28px #c1a0ff23, inset 0 0 21px #c1a0ff12;
+}
+.galaxy-orbits i:nth-child(2) { width: 73%; height: 45%; border-style: dashed; opacity: .66; }
+.galaxy-orbits i:nth-child(3) { width: 46%; height: 28%; opacity: .54; }
+.galaxy-core {
+  position: absolute;
+  left: 53%;
+  top: 50%;
+  translate: -50% -50%;
+  width: clamp(78px, 14vw, 230px);
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse at center, #fff 0%, #fbdaff 3%, #c5b3ff 8%, #9b77ec72 16%, #9a69e22a 42%, transparent 71%);
+}
+.galaxy-core::before, .galaxy-core::after {
+  content: "";
+  position: absolute;
+  inset: 48% -69%;
+  background: radial-gradient(ellipse, #fff5f4ba, #b589ff4d 25%, transparent 72%);
+}
+.galaxy-core::after { inset: -32% 48%; filter: blur(1px); }
+
+.galaxy-node {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  translate: -50% -50%;
+}
+.galaxy-node:has(a[data-selected="true"]), .galaxy-node:hover, .galaxy-node:focus-within { z-index: 1; }
+.galaxy-node-button {
+  --display-size: var(--planet-size);
+  color: #f8f2ff;
+  background: transparent;
+  border: 0;
+  border-radius: 21px;
+  padding: 7px 5px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 56px;
+  min-height: 56px;
+  gap: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.galaxy-planet {
+  position: relative;
+  display: grid;
+  width: var(--display-size);
+  aspect-ratio: 1;
+  place-items: center;
+  isolation: isolate;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1), filter .27s;
+  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--tone) 47%, transparent));
+}
+.galaxy-planet-body {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 26% 17%, #fff9f7, var(--tone) 11%, transparent 46%),
+    radial-gradient(circle at 30% 32%, var(--tone), var(--shadow-tone) 47%, #11142b 84%);
+  box-shadow: inset -8px -9px 17px #141327a9, inset 2px 1px 7px #ffeada99;
+}
+.galaxy-planet-body::after {
+  content: "";
+  position: absolute;
+  inset: -26%;
+  rotate: -32deg;
+  background: repeating-radial-gradient(ellipse at 8% 30%, #faf1f675 0%, transparent 5%, #20172f50 14%, #f0d6ec47 17%, transparent 21%);
+  mix-blend-mode: overlay;
+}
+.galaxy-planet[data-variant="energy"] .galaxy-planet-body::after {
+  background: repeating-conic-gradient(from 21deg, #c79cf966 2%, transparent 7%, #fff 11%, transparent 15%, #1a102cb3 22%);
+}
+.galaxy-planet[data-variant="ring"] .galaxy-planet-ring {
+  position: absolute;
+  inset: 31% -23%;
+  rotate: -25deg;
+  border: 2px solid color-mix(in srgb, var(--tone) 72%, transparent);
+  border-top-color: color-mix(in srgb, var(--tone) 27%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+.galaxy-node-button svg { width: 34%; height: 34%; stroke-width: 1.8; filter: drop-shadow(0 1px 5px #111024); }
+.galaxy-node-name {
+  padding: 5px 8px;
+  border: 1px solid #d4c7ff48;
+  border-radius: 9px;
+  background: #0f142dde;
+  font-size: clamp(.66rem, 1.08vw, .92rem);
+  font-weight: 660;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.galaxy-node-a[data-selected="true"] .galaxy-node-name {
+  background: var(--tone);
+  border-color: var(--tone);
+  color: #191429;
+}
+.galaxy-node-button:is(:hover, :focus-visible, [data-selected="true"]) .galaxy-planet {
+  transform: translateY(-3px) scale(1.09);
+  filter: drop-shadow(0 0 17px color-mix(in srgb, var(--tone) 76%, transparent));
+}
+.galaxy-selection {
+  grid-area: selection;
+  align-self: start;
+  min-width: 0;
+  width: 100%;
+  max-width: 360px;
+  min-height: 192px;
+  padding: clamp(16px, 2.1vw, 25px);
+  border: 1px solid color-mix(in srgb, var(--tone) 43%, #30334b);
+  border-radius: 22px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--tone) 11%, #13152a), #111529);
+  box-shadow: 0 12px 38px #03050866;
+  transition: background-color .25s, border-color .25s;
+}
+.galaxy-selection-inner { animation: galaxy-panel .26s cubic-bezier(.2,.7,.25,1) both; }
+.galaxy-selection-title { display: flex; align-items: center; gap: 10px; }
+.galaxy-system-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tone) 17%, transparent);
+  color: var(--tone);
+}
+.galaxy-system-icon svg { width: 20px; height: 20px; }
+.galaxy-selection h2 { margin: 0; font-size: clamp(1.16rem, 1.55vw, 1.5rem); font-weight: 730; letter-spacing: -.04em; }
+.galaxy-selection p { margin: 12px 0 14px; font-size: .9rem; }
+.galaxy-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.galaxy-links a {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  border-radius: 10px;
+  padding: 9px 11px;
+  color: #f3eeff;
+  font-size: .81rem;
+  font-weight: 690;
+  text-decoration: none;
+  border: 1px solid #e9d8ff40;
+  touch-action: manipulation;
+}
+.galaxy-links svg { width: 15px; height: 15px; flex: none; }
+.galaxy-links .galaxy-primary-link { color: #140f23; background: var(--tone); border-color: var(--tone); }
+.galaxy-primary-link:hover { filter: brightness(1.13); }
+.galaxy-secondary-link:hover { background: #ffffff20; }
+
+.deepstep-galaxy[data-playing="true"] .galaxy-content { visibility: hidden; }
+.deepstep-galaxy[data-playing="true"] .galaxy-nebula { animation: galaxy-approach 6.2s cubic-bezier(.18,.48,.33,1) both; }
+.deepstep-galaxy[data-arrived="true"][data-playing="false"] .galaxy-node {
+  animation: galaxy-arrival .8s cubic-bezier(.19,.7,.23,1) calc(var(--order) * 65ms) both;
+}
+.galaxy-flight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 55% 46%, transparent 20%, #030712aa 80%);
+}
+.galaxy-flight-horizon {
+  position: absolute;
+  left: 59%;
+  top: 45%;
+  width: min(86vw, 830px);
+  aspect-ratio: 2.5;
+  background: radial-gradient(ellipse, #fcf1ff 0%, #c4a4f98c 9%, #8897ff3b 28%, transparent 69%);
+  transform-origin: center;
+  animation: galaxy-horizon 6.2s ease-in-out both;
+}
+.galaxy-flight-stars { position: absolute; width: 100%; height: 100%; inset: 0; }
+.galaxy-flight-emblem {
+  display: grid;
+  justify-items: center;
+  gap: 17px;
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% -50%;
+  animation: galaxy-emblem 6.2s ease-in-out both;
+}
+.galaxy-flight-emblem img {
+  width: clamp(78px, 10vw, 108px);
+  height: auto;
+  border-radius: 28%;
+  box-shadow: 0 0 64px #749fff70;
+}
+.galaxy-flight-emblem strong { font-size: clamp(1.5rem, 4.2vw, 3rem); letter-spacing: -.07em; }
+.galaxy-flight-orbit {
+  position: absolute;
+  inset: -5% -46% 31%;
+  border: 1px solid #e5e0ff91;
+  border-radius: 50%;
+  rotate: -32deg;
+  box-shadow: 0 0 30px #b1a0fd69;
+}
+.galaxy-flight-status {
+  position: absolute;
+  left: 50%;
+  bottom: max(12%, 30px);
+  translate: -50% 0;
+  width: min(76%, 280px);
+  text-align: center;
+  color: #f5edff;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.galaxy-flight-meter { margin-top: 12px; height: 3px; border-radius: 9px; overflow: hidden; background: #ffffff35; }
+.galaxy-flight-meter i { display: block; height: 100%; background: #e3caff; transform-origin: left; animation: galaxy-meter 6.2s linear both; }
+@keyframes galaxy-approach {
+  0% { transform: scale(1.22) translate(-2%, 1%); opacity: .12; }
+  37% { opacity: .63; }
+  74% { transform: scale(1.57) translate(-4%, 2%); opacity: .78; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes galaxy-horizon {
+  0%, 36% { transform: translate(-50%, -50%) rotate(-24deg) scale(.22); opacity: 0; }
+  68% { transform: translate(-50%, -50%) rotate(-24deg) scale(.76); opacity: .87; }
+  100% { transform: translate(-50%, -50%) rotate(-24deg) scale(1.32); opacity: 0; }
+}
+@keyframes galaxy-emblem {
+  0% { opacity: 0; transform: scale(.63); }
+  15%, 36% { opacity: 1; transform: scale(1); }
+  58%, 100% { opacity: 0; transform: scale(2.15); }
+}
+@keyframes galaxy-meter { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes galaxy-arrival { from { opacity: 0; transform: translateY(10px) scale(.84); } to { opacity: 1; transform: none; } }
+@keyframes galaxy-panel { from { opacity: .6; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 760px) {
+  .deepstep-galaxy { --scene-gutter: clamp(13px, 5vw, 35px); }
+  .galaxy-vignette { background: linear-gradient(0deg, #070a14 4%, #070a1447 54%, #070a14aa 83%, #070a14e5); }
+  .galaxy-nebula { background-position: 63% center; }
+  .galaxy-top { padding-bottom: 10px; gap: 6px; }
+  .galaxy-top-actions { gap: 5px; }
+  .galaxy-control { padding-inline: 8px; font-size: .73rem; }
+  .galaxy-brand { font-size: 1.05rem; gap: 5px; }
+  .galaxy-brand img { width: 31px; height: 31px; }
+  .galaxy-dismiss { width: 44px; padding: 0; font-size: 1.45rem; }
+  .galaxy-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "map" "selection";
+    grid-template-rows: auto auto auto;
+    row-gap: 12px;
+    padding-top: 23px;
+    margin-block: 0 auto;
+  }
+  .galaxy-copy { padding: 0; }
+  .galaxy-copy h1 { max-width: none; font-size: clamp(2rem, 9vw, 3.2rem); text-wrap: initial; }
+  .galaxy-copy p { margin-top: 9px; max-width: 38ch; }
+  .galaxy-map { min-height: clamp(304px, 44svh, 425px); }
+  .galaxy-node { top: var(--mobile-y); left: var(--mobile-x); }
+  .galaxy-node-button { --display-size: calc(var(--planet-size) * .72); padding: 4px; gap: 5px; }
+  .galaxy-node-name { font-size: clamp(.64rem, 3vw, .83rem); padding: 4px 5px; }
+  .galaxy-selection { max-width: none; min-height: 0; }
+}
+@media (max-width: 380px) {
+  .galaxy-top .galaxy-home { max-width: 78px; line-height: 1.1; text-align: center; }
+  .galaxy-node-button { --display-size: calc(var(--planet-size) * .63); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deepstep-galaxy *, .deepstep-galaxy *::before, .deepstep-galaxy *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+.galaxy-admin-star {
+  position: absolute;
+  z-index: 3;
+  left: 53%;
+  top: 46%;
+  translate: -50% -31%;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  border-radius: 18px;
+}
+.galaxy-admin-light {
+  width: clamp(44px, 5.2vw, 70px);
+  height: auto;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: 1px solid #fff2c0;
+  border-radius: 50%;
+  color: #fff8d9;
+  background: radial-gradient(circle at 38% 24%, #ffd881, #906735 43%, #2c1d44 79%);
+  box-shadow: 0 0 29px #ffd69aab, inset 0 0 15px #f7d76b53;
+  transition: box-shadow .2s, transform .2s;
+}
+.galaxy-admin-light svg { width: 49%; height: 49%; filter: drop-shadow(0 1px 4px #4f204c); }
+.galaxy-admin-star .galaxy-node-name { border-color: #ffdf9c; color: #fff1d0; }
+.galaxy-admin-star:hover .galaxy-admin-light, .galaxy-admin-star:focus-visible .galaxy-admin-light {
+  box-shadow: 0 0 45px #ffd69ad9;
+  transform: scale(1.08);
+}
+@media (max-width: 760px) {
+  .galaxy-admin-star { left: 51%; top: 45%; gap: 4px; }
+}
+@media (max-width: 380px) {
+  .galaxy-top .galaxy-home { max-width: 90px; }
+}
+
+.orbitHeader #orbit-tools{display:contents}
+.deepstep-galaxy .orbitHeader .orbitMore,.orbitHeader .orbitHomeIcon{display:none}
+@media(max-width:900px){
+ .deepstep-galaxy .galaxy-top.orbitHeader{
+   flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 10px;
+   margin:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;
+   background:linear-gradient(110deg,#0c1326ee,#151831dd);
+   border:1px solid #9db7ef3d;border-radius:20px;box-shadow:0 8px 26px #0003
+ }
+ .deepstep-galaxy .orbitHeader .galaxy-brand{min-width:0;gap:7px}
+ .deepstep-galaxy .orbitHeader .galaxy-brand img{width:29px;height:29px;border-radius:10px}
+ .deepstep-galaxy .orbitHeader .galaxy-brand span{display:inline;font-size:15px;letter-spacing:-.03em}
+ .deepstep-galaxy .orbitHeader .galaxy-top-actions{flex-wrap:nowrap;gap:5px}
+ .deepstep-galaxy .orbitHeader .galaxy-control{display:inline-flex;justify-content:center;align-items:center;min-width:40px;width:40px;min-height:42px;height:42px;padding:0;border-radius:13px}
+ .deepstep-galaxy .orbitHeader .galaxy-control[data-skip-flight]{width:auto;padding:0 10px}
+ .deepstep-galaxy .orbitHeader .galaxy-home{order:-1;color:#abf5fc;background:#15405188;border-color:#67e8f945}
+ .orbitHeader .orbitHomeIcon{display:block}
+ .orbitHeader .galaxy-home span,.orbitHeader .replay-caption,.orbitHeader #orbit-tools[data-flight=false]{display:none}
+ .deepstep-galaxy .orbitHeader .orbitMore[aria-expanded=true]{background:#adf6ff;color:#10162d}
+ .orbitHeader #orbit-tools[data-flight=false][data-open=true]{
+   display:flex;flex-wrap:wrap;gap:5px;justify-content:center;
+   position:absolute;right:0;top:calc(100% + 8px);width:max-content;max-width:100%;
+   padding:9px;border:1px solid #a4c9ff45;background:#10172df7;border-radius:18px;box-shadow:0 12px 30px #0006
+ }
+}
+@media(max-width:400px){
+ .deepstep-galaxy[data-playing=true] .orbitHeader .galaxy-brand span{display:none}
+}
+@media(max-width:310px){
+ .deepstep-galaxy .orbitHeader .galaxy-brand span{display:none}
+}

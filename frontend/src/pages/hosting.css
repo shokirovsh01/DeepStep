@@ -1,0 +1,15 @@
+.host41{background:linear-gradient(115deg,#10424e88,#36295788);border:1px solid #68d7cb66;padding:clamp(12px,2vw,22px);border-radius:18px;margin:14px 0;overflow-wrap:anywhere}
+.host41 summary{cursor:pointer;color:#91f0db;font-weight:750}
+.host41 article{margin-top:14px;padding:14px;border:1px solid #61648a;border-radius:16px;background:#11162e}
+.host41 article[data-selected=true]{border-color:#91f0db}
+.host41 input{display:block;margin-top:6px;box-sizing:border-box;background:#11172b;color:#fff;border:1px solid #676990;border-radius:12px;width:100%;font-size:16px;padding:12px}
+.host41 a,.public41 a{color:#97edff;text-decoration:underline;text-underline-offset:3px}
+.host-actions,.public41 header{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.host-actions{margin-top:12px}
+.public41{position:fixed;inset:0;display:flex;flex-direction:column;background:#0a1022;color:#fff;font:14px system-ui}
+.public41 header{padding:10px 14px}
+.public41 header strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:96px}
+.public41 button{padding:8px 12px;border:1px solid #626483;border-radius:10px;cursor:pointer}
+.public41 small,.public41 p{padding:0 14px 10px;color:#c4cfe8}
+.public41 iframe{min-height:0;flex:1;border:0;width:100%;background:white}
+@media(max-width:540px){.host-actions button{width:100%;min-height:44px}.public41 header strong{order:3;flex-basis:100%}}

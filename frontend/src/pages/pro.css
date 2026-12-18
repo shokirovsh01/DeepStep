@@ -1,0 +1,15 @@
+.pro19 nav{align-items:center}
+.pro19 details{padding:14px;border:1px solid #807bc455;border-radius:16px}
+.pro19 summary{font-weight:700;cursor:pointer}
+.pro19 details[open] summary{margin-bottom:12px}
+.pro19 iframe{width:100%;height:230px;border:0;border-radius:14px}
+.pro19 .block19{display:grid;gap:5px;grid-template-columns:minmax(0,1fr) repeat(3,auto)}
+.pro19 .block19 button{padding:8px 12px}
+.pro19 input[type=color]{padding:3px;height:44px;vertical-align:middle}
+.pro19 progress{width:100%;accent-color:#52cbaa}
+.pro19 pre{overflow-wrap:anywhere}
+.pro19 article>div>*{min-width:0}
+.pro19 [hidden]{display:none}
+.pro19 input[type=range]{vertical-align:middle}
+.pro19 .lab-cells{flex-direction:column-reverse}
+.pro19 .lab-cells b:last-child{background:#d2baff}

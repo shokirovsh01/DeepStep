@@ -83,6 +83,6 @@ class NoteSerializer(serializers.ModelSerializer):
 class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
-        fields = ["id", "title", "message", "is_read", "created_at"]
+        fields = ["id", "title", "message", "is_read", "created_at", "url"]
         read_only_fields = ["id", "created_at"]
 

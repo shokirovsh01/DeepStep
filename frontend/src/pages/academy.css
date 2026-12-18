@@ -1,0 +1,4 @@
+.academy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.academy select{display:block;margin:8px 0;max-width:100%;padding:12px;border-radius:12px;background:#1d2543;color:white;font-size:16px}
+.academy-clock{display:block;position:sticky;top:76px;z-index:2;background:#252345;color:#ffdb95;padding:10px 18px;border-radius:18px;width:fit-content;font-variant-numeric:tabular-nums}
+.academy input{min-width:0}

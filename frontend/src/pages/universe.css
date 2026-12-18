@@ -1,0 +1,20 @@
+.u35{max-width:1080px;margin:auto;overflow-wrap:anywhere}
+.u35 header,.u35 article{background:linear-gradient(125deg,#191e40,#11152f);color:#f4f6ff;padding:clamp(16px,3vw,32px);border:1px solid #878cca50;border-radius:22px}
+.u35 header{background:radial-gradient(ellipse at 85% 0,#43599780,transparent 60%),linear-gradient(110deg,#111630ee,#151735cc)}
+.u35 h1{font-size:clamp(30px,5vw,60px);letter-spacing:-.05em;font-weight:850;margin:12px 0 24px}
+.u35 h2{font-size:1.45rem;font-weight:800}
+.u35 h3,.u35 small{font-weight:750;color:#aaf4ea}
+.u35 nav,.u35 .uRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.u35 .uRow{justify-content:space-between}
+.u35 nav a,.u35 button{padding:10px 15px;border:1px solid #9793cf7a;border-radius:14px;font-weight:650;background:#25294a;color:white}
+.u35 a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.u35 nav a{text-decoration:none}
+.u35 :is([aria-current],button[type=submit],[aria-pressed=true]),.u35 nav a:hover,.u35 button:hover{background:#a5f4e5;color:#101b30}
+.u35 button:disabled{opacity:.5}
+.u35 :is(fieldset,article,form,label,.uGrid){display:grid;gap:14px;min-width:0;align-content:start}
+.u35 fieldset,.u35 [role]{margin:16px 0}
+.u35 .uGrid{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+.u35 :is(input,textarea){width:100%;min-width:0;background:#0d132b;color:white;border:1px solid #898fc0;border-radius:12px;padding:12px}
+.u35 textarea{min-height:125px}
+.u35 progress{display:block;width:100%;accent-color:#48cebd}
+.u35 [role=alert]{border-left:3px solid #ff976a;padding:10px}

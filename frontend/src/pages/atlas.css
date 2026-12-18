@@ -1,0 +1,17 @@
+.atlas44{max-width:1120px;margin:auto;color:var(--text);overflow-wrap:anywhere}
+.atlas44 nav,.filters44,.atlas44 header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.atlas44 h1{font-size:clamp(28px,5vw,58px);margin:22px 0 6px}
+.atlas44 :is(input,select,button){min-width:0;min-height:44px;border:1px solid #818cbc80;color:white;background:#1b2243;border-radius:14px;padding:9px 14px;font-size:16px}
+.filters44 input{flex:3 1 220px}.filters44 select,.filters44 button{flex:1 1 auto}
+.worlds44{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;margin:16px 0}
+.worlds44 article{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--tint) 22%,transparent),transparent 64%),#0b1129;border:1px solid #9dadff45;border-radius:24px;padding:18px;color:white}
+.worlds44 article:hover{border-color:var(--tint)}
+.worlds44 header strong{flex:1}.worlds44 header button{font-size:24px;padding:0;width:44px;border-radius:50%;color:#ffda80}
+.worlds44 a{display:block;color:white;text-decoration:none}
+.worlds44 h2{margin:4px 0}.worlds44 span{color:#c2ccef;font-size:14px}
+.worlds44 b{display:block;margin-top:16px;border-top:1px solid #ffffff28;padding-top:14px;color:#94f3df}
+.scene44{height:172px;position:relative;background:radial-gradient(#ffffff77 1px,transparent 1.5px) 8px 6px/53px 41px}
+.scene44 .district43{position:relative;height:100%;width:86%;margin:auto;pointer-events:none}
+.moon44{position:absolute;width:108px;aspect-ratio:1;left:50%;top:18%;transform:translateX(-50%);border-radius:50%;background:var(--tint);overflow:hidden;box-shadow:0 0 26px #9a8bff70}
+.moon44:has(svg){width:54px;left:14%;top:7%}
+.moon44:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 24% 20%,#fffc,transparent 28%,#060920e8 74%);border-radius:50%}

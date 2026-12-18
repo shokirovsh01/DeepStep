@@ -1,0 +1,20 @@
+.sql-lab{width:100%;min-width:0;max-width:960px;margin:auto;overflow-wrap:anywhere}
+.sql-console{padding:clamp(12px,3vw,28px);background:radial-gradient(ellipse at top right,#393267,transparent 65%),#101931;color:#f1f5ff;border:1px solid #454c74;border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.sql-console h2{font-size:1.5rem;font-weight:750;color:#91efdd}
+.sql-track{display:flex;gap:8px;flex-wrap:wrap}
+.sql-track button,.sql-tables details{background:#192441;border:1px solid #49557e;border-radius:13px;padding:10px 13px;min-width:0}
+.sql-track button:hover,.sql-track button[aria-pressed=true]{background:#524584;border-color:#cec2ff}
+.sql-track button.sql-go{background:#87ecd9;color:#10283b;font-weight:750}
+.sql-track button:disabled{opacity:.6}
+.sql-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;align-items:start}
+.sql-tables summary{cursor:pointer;color:#cfcafa;font-weight:bold}
+.sql-grid{overflow:auto;max-height:310px}
+.sql-grid table{width:100%;text-align:left;font:14px/1.6 monospace}
+.sql-grid :is(td,th){padding:5px 8px;border-bottom:1px solid #414d71;white-space:nowrap}
+.sql-grid th{color:#98e7ff}
+.sql-console textarea{font:16px/1.6 monospace;color:#affbe1;background:#070e20;border:1px solid #57698c;border-radius:14px;padding:14px;width:100%;resize:vertical}
+.sql-console [role=alert]{color:#ffb9ac}
+
+.sql-console .sql-progress{display:grid;gap:8px;padding:14px;border:1px solid #51d9c766;border-radius:14px;background:#37d3bf12;overflow-wrap:anywhere}
+.sql-console .sql-progress pre{max-height:150px;overflow:auto;white-space:pre-wrap}
+.sql-console .sql-progress strong{color:#73dfc9}

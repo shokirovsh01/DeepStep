@@ -1,0 +1,15 @@
+.versions{background:linear-gradient(120deg,#121b32,#211d40);border:1px solid #414469;border-radius:16px;color:#edf4ff;padding:14px;margin:12px 0;min-width:0;overflow-wrap:anywhere;text-align:left}
+.versions .v-bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.versions .v-bar button,.versions label select{max-width:100%;border-radius:10px;padding:9px 12px;min-height:40px;font-size:14px;color:#eff5ff;background:#252e4d;border:1px solid #48547a;cursor:pointer}
+.versions .v-bar button:first-child{background:#adf2de;color:#102c32;font-weight:700}
+.versions .v-bar button:hover{filter:brightness(1.15)}
+.versions button:disabled{opacity:.5}
+.versions summary{cursor:pointer;padding:9px 0 0;font-weight:650}
+.versions small,.versions details p{color:#c2cce1;font-size:13px}
+.versions .v-body,.versions .v-select,.versions label{display:grid;min-width:0;gap:10px;margin-top:8px;grid-template-columns:minmax(0,1fr)}
+.versions label select{width:100%;text-overflow:ellipsis}
+.versions pre.version-diff,.versions pre.v-output{max-height:310px;overflow:auto;background:#090e1d;color:#d5dff5;font-size:13px;line-height:1.6;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px}
+.version-diff span{display:block}
+.version-diff .v-add{color:#acffe1;background:#123834}
+.version-diff .v-del{color:#ffc3cf;background:#472338}
+@media(min-width:800px){.versions .v-select{grid-template-columns:repeat(2,minmax(0,1fr))}}

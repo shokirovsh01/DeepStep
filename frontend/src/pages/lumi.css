@@ -1,0 +1,39 @@
+.mentor-field{width:100%;min-width:0;background:#10172e;color:#fff;border:1px solid #879bcc88;padding:12px;border-radius:12px}
+.mentor-chip{min-height:42px;border-radius:18px;background:#343c66;color:#fff;padding:8px 14px;border:1px solid #8591cb66}
+.mentor-chip[aria-pressed=true],.mentor-chip:hover{background:#a6f2e3;color:#142444}
+.mentor-panel small{display:block;color:#cedef9}
+.lumi[data-mood=rest] .lumi-eyes{transform:scaleY(.25);animation:none!important}
+.lumi[data-mood=rest] .lumi-head{transform:rotate(9deg)}
+@media(max-width:520px){.lumi.mentor-panel{display:block}.mentor-panel .lumi-art{width:62px;margin:auto}}
+.lumi{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:20px;background:radial-gradient(ellipse at 0 35%,#22536c88,transparent 54%),linear-gradient(110deg,#101d38,#211b43);border:1px solid #7397d269;color:#edf5ff;overflow-wrap:anywhere}
+.lumi-art{width:clamp(72px,10vw,105px);flex:none;align-self:flex-start}
+.lumi-copy{flex:1;min-width:0;padding-bottom:6px}
+.lumi-top{display:flex;align-items:center;justify-content:space-between;color:#9ff7df;font-size:.9rem}
+.lumi .lumi-top button{color:#cedaf1;font-size:22px;min-width:40px;min-height:40px}
+.lumi .lumi-copy p{color:#f3f6ff;font-size:.96rem;line-height:1.5;white-space:pre-wrap}
+.lumi-ai{margin-top:9px}
+.lumi-ai button,.lumi-ai a,.lumi-show{display:inline-block;padding:10px 13px;border:1px solid #96d8e355;border-radius:15px;background:#213559;color:#b5fff2;font-weight:650;font-size:.89rem}
+.lumi-ai a{margin-top:10px}
+.lumi-head,.lumi-eyes,.lumi-hand{transform-box:fill-box;transform-origin:center}
+.lumi[data-mood=think] .lumi-head{transform:rotate(-9deg)}
+.lumi[data-mood=win] .lumi-hand{transform:translate(13px,-22px) rotate(24deg)}
+@media(prefers-reduced-motion:no-preference){
+ .lumi-float{animation:lumiHover 3.5s ease-in-out infinite alternate}
+ .lumi-eyes{animation:lumiBlink 4.4s linear infinite}
+ .lumi[data-mood=win] .lumi-hand{animation:lumiWave .28s ease-in-out 4 alternate}
+ .lumi[data-mood=think] .lumi-head{animation:lumiTilt .5s ease-out}
+}
+@keyframes lumiHover{to{transform:translateY(6px)}}
+@keyframes lumiBlink{0%,91%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.06)}}
+@keyframes lumiWave{to{transform:translate(8px,-25px) rotate(-22deg)}}
+@keyframes lumiTilt{from{transform:rotate(0)}}
+@media(max-width:480px){.lumi{padding:8px;gap:5px}.lumi-art{width:64px}.lumi-top{font-size:.8rem}}
+.lumi-speech{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px}
+.lumi-speech button{border-radius:14px;border:1px solid #9ee6dd66;padding:8px 12px;background:#183452;color:#aef7ed;min-height:42px;font-size:.85rem}
+.lumi-speech label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:.82rem;color:#dae2ff;cursor:pointer}
+.lumi-speech input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:#93eedb}
+.lumi-speech small{color:#ffdeb0}
+@media(prefers-reduced-motion:no-preference){
+ .lumi[data-speaking=true] .lumi-mouth{transform-origin:center;transform-box:fill-box;animation:lumiTalk .23s alternate infinite}
+}
+@keyframes lumiTalk{from{transform:scaleY(.45)}to{transform:scaleY(1.55)}}

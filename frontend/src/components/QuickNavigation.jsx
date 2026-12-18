@@ -1,10 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import "./finder.css";
+import LearningIcon from "./LearningIcon";
+import { studyToolGroups } from "./studyToolCatalog";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
 import "./quickNavigation.css";
 
 const destinations = [
+  ["/orbit#crew","orbit.crew","космонавт питомцы лисёнок артефакты гараж подарки коллекции темы магазин планета crew pets",true],
+  ["/games/arena", "games.arena", "гонка печать битва математика головоломка дуэль соревнования зритель повторы typing race"],
+  ["/games/cup", "games.cup", "Шахматный турнир Chess tournament"],
+  ["/games/tactics", "games.tactics", "Шахматные задачи Chess puzzles"],
+  ["/games/four", "games.four", "Шахматы на четверых Four-player chess"],
+  ["/games/draughts", "games.draughts", "Шашки Draughts"],
+  ["/games/sudoku", "games.sudoku", "Судоку Sudoku"],
+  ["/games/sea", "games.sea", "Морской бой Battleship"],
+  ["/games/crossword", "games.crossword", "Кроссворды Crosswords"],
+
   ["/challenges", "nav.challenges", "викторина вопросы тест предмет quiz"],
   ["/daily", "daily.title", "ежедневное сегодня daily", true],
   ["/language-lab", "nav.language-lab", "грамматика русский английский grammar language"],
@@ -35,11 +48,61 @@ const destinations = [
   ["/groups", "nav.groups", "группа класс учитель", true],
   ["/live-quiz", "quick.live", "викторина комната код команда", true],
   ["/statistics", "nav.statistics", "прогресс баллы xp", true],
+  ["/subjects", "nav.subjects", "таблица менделеева геометрия микроскоп анатомия история глобус электрические цепи музыка"], ["/school", "nav.school", "учитель школа урок родители центр учёба оценки домашняя работа журнал", true], ["/academy", "nav.academy", "учёба экзамены расписание контрольная библиотека устный счёт НТЦ"], ["/career", "nav.career", "карьера профессии проекты портфолио собеседование career"], ["/world", "nav.world", "мир город станция фильм капсула профессии гонка восстановление"], ["/plans", "nav.plans", "тарифы подписки free pro ultra облачные проекты"], ["/universe", "nav.universe", "Universe Live DeepStep OS Academy Creator Digital Twin курсы вселенная рабочий стол двойник"], ["/personal", "nav.personal", "настройки голос горячие клавиши дислексия звуки главная"], ["/social", "nav.social", "клубы исследования опросы преподаватели команда мероприятия кинозал подписки social",true], ["/channels", "nav.channels", "каналы подписки channels"], ["/friends", "nav.friends", "друзья заявки friends"],
   ["/leaderboard", "nav.leaderboard", "рейтинг таблица топ leaderboard"],
   ["/games", "nav.games", "шахматы бот дуэль games"],
-  ["/sandbox", "nav.sandbox", "код python javascript"],
+  ["/sandbox", "nav.sandbox", "код python javascript html css sql rust c++ go"],
   ["/profile", "nav.profile", "аккаунт настройки", true],
 ];
+
+const tools = studyToolGroups.flatMap(group => group.tools);
+const icons = Object.fromEntries(tools.map(tool => ["/"+tool.slug,tool.icon]));
+Object.assign(icons,{"/orbit#crew":"astronomy","/sandbox":"web","/assistant":"assistant","/materials":"written","/study-tools":"studyTools","/dev-lab":"javascript","/academy":"calendarPlan","/career":"learningPath","/subjects":"physics","/friends":"dialogues","/games":"games","/my-search":"search","/challenges":"quiz","/dashboard":"school","/typing":"web","/channels":"dialogues"});
+for (const tool of tools) {
+  const path="/"+tool.slug;
+  if(!destinations.some(([url])=>url===path)) destinations.push([path,tool.title,tool.slug]);
+}
+if(!destinations.some(([url])=>url==="/dev-lab")) destinations.push(["/dev-lab","nav.devLab","docker git linux"]);
+const subjectNames=["Таблица Менделеева","Геометрия в 3D","Микроскоп","Анатомия","Историческая шкала","Глобус","Электрические цепи","Музыкальный тренажёр"];
+const subjectIcons=["study","geometry","biology","school","history","geography","physics","music"];
+subjectNames.forEach((name,i)=>{
+  const path="/subjects?tab="+i;
+  icons[path]=subjectIcons[i];
+  destinations.push([path,"nav.subjects",name+" "+subjectIcons[i]]);
+});
+function titleFor(path,key,t){
+ return path.startsWith("/subjects?")?subjectNames[Number(path.split("=")[1])]:t(key);
+}
+function findSections(visible,term,t){
+ const words=normalize(term).split(/\s+/);
+ return visible.map(entry=>{
+  const [path,key,tags]=entry;
+  const title=normalize(titleFor(path,key,t));
+  const tool=tools.find(item=>"/"+item.slug===path);
+  const full=normalize([title,tags,path,tool?t(tool.hint):""].join(" "));
+  return {entry,score:title===term?3:title.startsWith(term)?2:title.includes(term)?1:0,full};
+ }).filter(item=>words.every(word=>item.full.includes(word))).sort((a,b)=>b.score-a.score).map(item=>item.entry);
+}
+function EntryIcon({path}){
+ return <LearningIcon name={icons[path]||"literature"} bare/>;
+}
+const shortcuts=["/study-tools","/sandbox","/assistant","/materials","/subjects","/academy","/career","/dev-lab"];
+export function StudyFinder(){
+ const {user}=useAuth(),{t}=useI18n();
+ const [query,change]=useState("");
+ const navigate=useNavigate();
+ const visible=destinations.filter(([, , ,account])=>!account||user);
+ const term=normalize(query);
+ const results=term?findSections(visible,term,t):shortcuts.map(path=>visible.find(([url])=>path===url)).filter(Boolean);
+ return <section className="study-finder" aria-label={t("quick.title")}>
+  <label><LearningIcon name="search" bare/><input type="search" aria-label={t("quick.title")} placeholder={t("quick.placeholder")} value={query} onChange={e=>change(e.target.value)} onKeyDown={e=>{
+   if(e.key==="Enter"&&!e.nativeEvent.isComposing&&term&&results.length)navigate(results[0][0]);
+   if(e.key==="Escape")change("");
+  }}/></label>
+  <div className="finder-links">{results.map(([path,key])=><Link key={path} to={path}><EntryIcon path={path}/>{titleFor(path,key,t)}</Link>)}</div>
+  {!results.length&&<p role="status">{t("quick.empty")}</p>}
+ </section>;
+}
 
 const normalize = (value) => value.toLowerCase().replaceAll("ё", "е").trim();
 function readRecent() {
@@ -61,12 +124,9 @@ export default function QuickNavigation({ compact = false }) {
   const [recent, setRecent] = useState(readRecent);
   const visible = destinations.filter(([, , , account]) => !account || user);
   const term = normalize(query);
-  const matches = term ? visible.filter(([, key, tags]) => {
-    const haystack = normalize(t(key) + " " + tags);
-    return term.split(/\s+/).every((word) => haystack.includes(word));
-  }) : [...recent.map((path) => visible.find(([entry]) => entry === path)).filter(Boolean),
+  const matches = term ? findSections(visible,term,t) : [...recent.map((path) => visible.find(([entry]) => entry === path)).filter(Boolean),
     ...visible.filter(([entry]) => !recent.includes(entry))];
-  const results = matches.slice(0, 8).map(([path, key]) => ({ path, title: t(key) }));
+  const results = matches.slice(0, 8).map(([path, key]) => ({ path, title: titleFor(path,key,t) }));
   if (user && term.length >= 2) results.push({ path: "/my-search?q=" + encodeURIComponent(query.trim()), title: t("quick.personal") });
 
   const show = useCallback(() => {
@@ -131,7 +191,7 @@ export default function QuickNavigation({ compact = false }) {
           {results.map((item, index) => <li key={item.path} role="presentation"><button type="button" role="option" id={"quick-option-" + index}
             aria-selected={index === selected} className="quick-nav-result"
             data-selected={index === selected} onPointerMove={() => setSelected(index)} onClick={() => pick(item)}>
-            <span>{item.title}</span><span aria-hidden="true">↵</span>
+            <span className="result-name"><EntryIcon path={item.path}/>{item.title}</span><span aria-hidden="true">↵</span>
           </button></li>)}
         </ul>
         {!results.length && <p role="status">{t("quick.empty")}</p>}
@@ -139,3 +199,4 @@ export default function QuickNavigation({ compact = false }) {
     </dialog>
   </>;
 }
+

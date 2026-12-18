@@ -40,7 +40,7 @@ services:
   web:
     <<: *backend
     build: .
-    command: ["sh", "-c", "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec uvicorn server.asgi:application --host 0.0.0.0 --port 8000 --ws websockets --ws-max-size 24576 --ws-max-queue 8"]
     environment:
       DEEPSTEP_STATE_DIR: /data
       DB_HOST: db

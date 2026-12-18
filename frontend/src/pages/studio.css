@@ -1,0 +1,16 @@
+.ds-studio{padding:clamp(12px,2vw,24px);border-radius:22px;background:radial-gradient(ellipse at top right,#33295b,transparent 68%),#10172e;color:#ebefff;border:1px solid #464675;min-width:0;overflow-wrap:anywhere}
+.ds-studio :is(header,nav,footer){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ds-studio h2{font-size:22px;font-weight:800;margin-right:auto}
+.ds-studio :is(p,small){color:#b6c6e7;margin:12px 0}
+.ds-studio button{border:1px solid #515e88;background:#192440;padding:9px 13px;border-radius:12px;max-width:100%}
+.ds-studio button:is(:hover,[aria-pressed=true]){background:#4a3986}
+.ds-studio button.go{background:#9af1df;color:#0b2932;font-weight:700}
+.ds-studio button:disabled{opacity:.5}
+.studio-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.ds-studio :is(textarea,iframe,.studio-idle){display:block;width:100%;height:380px;border-radius:14px;background:#060c1b}
+.ds-studio textarea{padding:15px;color:#b1f5ed;font:16px/1.6 monospace;resize:vertical}
+.ds-studio iframe{background:white}
+.ds-studio .studio-idle{display:grid;text-align:center;align-content:center;padding:12px;color:#c6baff}
+.studio-idle span{font-size:60px}
+.ds-studio pre{white-space:pre-wrap;max-height:180px;overflow:auto;color:#ade3ff}
+@media(max-width:800px){.studio-split{grid-template-columns:minmax(0,1fr)}.ds-studio :is(textarea,.studio-idle){height:245px}}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
+import BankPanel from "./BankPanel";
 import PageIntro from "../components/PageIntro";
 import { QuestionEditor } from "../components/QuestionEditor";
 import { useAuth } from "../context/useAuth";
@@ -52,6 +53,8 @@ function ReportList() {
   return (
     <section className="space-y-4">
       <PageIntro title={t("report.admin")} description={t("report.adminIntro")} />
+      <BankPanel/>
+      <h2 className="text-xl font-bold">Обращения по вопросам</h2>
       {error && <p role="alert">{t("practice.error")}</p>}
       {!items && !error && <p role="status">{t("common.loading")}</p>}
       {items?.length === 0 && <p>{t("report.empty")}</p>}

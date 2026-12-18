@@ -10,6 +10,16 @@ from .sandbox import SandboxUnavailable
 
 @override_settings(SANDBOX_USE_DOCKER=True)
 class SandboxTests(TestCase):
+    @patch("apps.checks.sandbox_view.run_code")
+    def test_browser_projects(self, run_code):
+        for language in ["python", "javascript", "cpp"]:
+            response = self.client.post(self.url, {**self.data, "language":language, "browser_project":True}, format="json")
+            if language == "cpp":
+                self.assertEqual(response.status_code, 400)
+            else:
+                self.assertEqual(response.json(), {"mode":"local", "status":"project_ready"})
+        run_code.assert_not_called()
+
     url = "/api/v1/sandbox/run/"
     data = {"language": "python", "code": "print(40 + 2)", "locale": "en"}
 

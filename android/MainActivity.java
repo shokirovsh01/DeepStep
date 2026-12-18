@@ -184,7 +184,10 @@ public final class MainActivity extends Activity {
     private void loadHome() {
         configureConnection();
         try {
-            String home = ORIGIN + (service.isEmpty() ? "/offline-preview" : "/mobile");
+            String widget = getIntent().getStringExtra("widget");
+            String path = "lessons".equals(widget) ? "/learning-paths" : "daily".equals(widget) ? "/daily"
+                    : "dashboard".equals(widget) ? "/dashboard" : "/mobile";
+            String home = ORIGIN + (service.isEmpty() ? "/offline-preview" : path);
             webView.loadDataWithBaseURL(home, homePage(), "text/html", "UTF-8", home);
         } catch (IOException failure) {
             showStartupError();

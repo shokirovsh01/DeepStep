@@ -1,0 +1,24 @@
+.prefs24{display:grid;gap:15px;max-width:880px;margin:auto;grid-template-columns:minmax(0,1fr)}
+.prefs24 article,.menu24,.fav24{color:#f5f5ff;background:linear-gradient(125deg,#1c2d4b,#191536);border:1px solid #9594ed55;border-radius:20px;padding:clamp(13px,3vw,24px);overflow-wrap:anywhere}
+.prefs24 h1,.prefs24 h2{font-size:clamp(21px,3vw,32px);font-weight:750}
+.prefs24 h2{color:#fff;font-size:22px}
+.prefs24 p,.prefs24 label{display:block;line-height:1.6;margin:14px 0}
+.short24{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:9px;margin-top:12px}
+.short24 a{display:grid;gap:3px;background:#0d1730aa;border-radius:14px;border:1px solid #bcbfff33;padding:12px;color:#fff;font-weight:700}
+.short24 a:hover{border-color:#96f2ed}
+.short24 b{color:#a0f3e1;font-size:21px}
+.short24 small{color:#b9bfed;font-weight:400}
+.fav24 nav,.row24{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.row24{margin-block:8px}
+.prefs24 :is(button,select,.row24 input),.dock24 button{background:#242c52;border:1px solid #bbaaf988;color:white;font-size:16px;padding:10px;border-radius:12px;min-height:44px;max-width:100%}
+.prefs24 select{flex:1;min-width:0}
+.row24 input{width:50px;text-align:center}
+.prefs24 label select{display:block;margin-top:6px}
+.dock24{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));z-index:46;max-width:min(350px,92vw)}
+.dock24.left{left:12px}.dock24.right{right:12px;text-align:right}
+.dock24>button{width:52px;height:52px;border-radius:50%;font-size:22px;color:#1b1841;background:#b5efff;box-shadow:0 4px 22px #07123877}
+.menu24{text-align:left;max-height:60dvh;overflow:auto;margin-bottom:10px}
+.menu24 a,.menu24 small{display:block;margin-block:8px}
+.compact24 .home-desk .home-hero{display:none}
+.read24 :is(main,article,section) :is(p,li,label,blockquote):not(pre *){font-family:Arial,sans-serif!important;letter-spacing:.055em!important;word-spacing:.13em;line-height:1.85!important;text-align:left!important}
+@media(max-width:560px){.short24{grid-template-columns:repeat(2,minmax(0,1fr))}.short24 a{font-size:14px;padding:10px}.short24 small{display:none}}

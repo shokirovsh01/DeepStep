@@ -12,9 +12,16 @@ STATE_DIR = Path(os.getenv("DEEPSTEP_STATE_DIR") or BASE_DIR)
 
 load_dotenv(BASE_DIR / ".env")
 
+OIDC_ORIGIN = os.getenv("OIDC_ORIGIN", "").rstrip("/")
+OIDC_CLIENTS = {
+    name: (os.getenv(name.upper()+"_CLIENT_ID", "").strip(), os.getenv(name.upper()+"_CLIENT_SECRET", "").strip())
+    for name in ("google", "telegram")
+}
+PUSH_CONTACT = os.getenv("PUSH_CONTACT", "https://student1.softclub.tj")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "").strip().removeprefix("@")
 TELEGRAM_BACKEND_URL = os.getenv("TELEGRAM_BACKEND_URL") or "http://127.0.0.1:8000/api/v1"
+TELEGRAM_SITE_URL = os.getenv("TELEGRAM_SITE_URL", "").strip()
 
 SECRET_KEY = os.getenv(
     "SECRET_KEY", "django-insecure-dev-secret-key-change-me-0123456789abcdef"
@@ -25,6 +32,19 @@ SANDBOX_USE_DOCKER = os.getenv("SANDBOX_USE_DOCKER", "false").lower() == "true"
 SANDBOX_RUNNER_SOCKET = os.getenv("SANDBOX_RUNNER_SOCKET", "")
 ASYNC_REVIEWS = os.getenv("ASYNC_REVIEWS", "false").lower() == "true"
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+CHESS_REDIS_URL = os.getenv("CHESS_REDIS_URL") or os.getenv("CELERY_BROKER_URL", "")
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            # Channels waits up to five seconds for an idle channel to receive a message.
+            "hosts": [{"address": CHESS_REDIS_URL, "socket_timeout": 15, "socket_connect_timeout": 2}],
+            "prefix": "deepstep-chess",
+        },
+    } if CHESS_REDIS_URL.startswith(("redis://", "rediss://")) else {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    }
+}
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 180, "socket_connect_timeout": 3, "socket_timeout": 3}
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
@@ -60,6 +80,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "apps.accounts.failures.FailureMonitor",
+    "apps.accounts.health_alerts.HealthAlerts",
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -106,7 +128,9 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": STATE_DIR / "db.sqlite3",
-            "OPTIONS": {"timeout": 20},
+            # Acquire the SQLite writer lock before reading in atomic blocks.
+            # Upgrading a deferred read can fail immediately despite busy_timeout.
+            "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"},
         }
     }
 
@@ -152,7 +176,28 @@ CORS_ALLOW_PRIVATE_NETWORK = os.getenv("CORS_ALLOW_PRIVATE_NETWORK", "False") ==
 # Django REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "apps.accounts.device_auth.DeviceAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
+
+SPECTACULAR_SETTINGS = {"ENUM_NAME_OVERRIDES": {"SchoolAccentEnum": ["sky", "mint", "gold"]}}
+
+# DeepStep email recovery. The frontend origin must never come from the Host header.
+PASSWORD_RESET_TIMEOUT = 1800
+RESET_ORIGIN = os.getenv("DEEPSTEP_RESET_ORIGIN", "http://127.0.0.1:5173").rstrip("/")
+EMAIL_HOST = os.getenv("DEEPSTEP_SMTP_HOST", "")
+EMAIL_PORT = int(os.getenv("DEEPSTEP_SMTP_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("DEEPSTEP_SMTP_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("DEEPSTEP_SMTP_PASSWORD", "")
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+DEFAULT_FROM_EMAIL = os.getenv("DEEPSTEP_FROM_EMAIL") or EMAIL_HOST_USER
+EMAIL_TIMEOUT = 10
+RESET_ENABLED = bool(EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL)
+if os.getenv("DEEPSTEP_LOCAL_MAIL_DIR") and not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = os.environ["DEEPSTEP_LOCAL_MAIL_DIR"]
+    DEFAULT_FROM_EMAIL = "DeepStep <noreply@localhost>"
+    RESET_ENABLED = True
+SIMPLE_JWT = {"CHECK_REVOKE_TOKEN": RESET_ENABLED}

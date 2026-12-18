@@ -3,10 +3,11 @@ from time import sleep
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import close_old_connections
+from django.db import OperationalError, close_old_connections
 
 from apps.telegrambot.bot import TelegramBot
 from apps.telegrambot.clients import TelegramClient, TelegramError
+from apps.telegrambot.delivery import send_due_notifications
 from apps.telegrambot.linking import TOKEN_PATTERN, USERNAME_PATTERN
 from apps.telegrambot.models import TelegramBotCursor
 
@@ -50,11 +51,17 @@ class Command(BaseCommand):
         offset = cursor.offset
         while True:
             close_old_connections()
+            poll_timeout = 20
+            try:
+                if send_due_notifications(telegram):
+                    poll_timeout = 1
+            except OperationalError:
+                logger.warning("Telegram delivery queue is temporarily unavailable.")
             try:
                 updates = telegram.call(
                     "getUpdates",
-                    {"offset": offset, "timeout": 20, "allowed_updates": ["message", "callback_query"]},
-                    timeout=28,
+                    {"offset": offset, "timeout": poll_timeout, "allowed_updates": ["message", "callback_query"]},
+                    timeout=poll_timeout + 8,
                 )
             except TelegramError as error:
                 if error.status in (401, 404, 409):

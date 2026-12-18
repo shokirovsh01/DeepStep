@@ -1,0 +1,16 @@
+section.voice{color:#f9f8ff;background:radial-gradient(ellipse at 95% 0,#413d77,#141934 75%);padding:clamp(14px,3vw,24px);border:1px solid #999fe059;border-radius:22px;margin:16px 0;overflow-wrap:anywhere}
+.voice .voice-actions>div>p:empty{display:none}
+.voice .voice-actions>div>button.choice-pill{background:transparent;border:1px solid #999ac8;color:inherit}
+.voice .voice-actions:has(>div){gap:12px;align-items:flex-start}
+@media(max-width:560px){.voice .voice-actions:has(>div){display:grid;grid-template-columns:minmax(0,1fr)}.voice .voice-actions>div>button{width:100%}}
+.voice-head,.voice-actions{display:flex;align-items:center;gap:12px}
+.voice-head svg{flex:none}
+.voice .voice-head h2{color:#fff;font-size:18px;font-weight:750;margin:0}
+.voice p{font-size:13px;color:#c8d7f6;margin:4px 0}
+.voice ul,.voice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.voice ul:empty{margin:0}
+.voice li{padding:8px 12px;border-radius:16px;background:#ffffff10;color:#bcf4e9;font-size:14px}
+.voice .voice-actions button{background:#a4f3df;border-radius:14px;min-height:46px;color:#10213a;padding:10px 16px;font-weight:700}
+.voice .voice-actions .voice-end{color:#ffdae1;background:#71334c}
+.voice p[role=alert]{color:#ffced6;margin-top:12px}
+@media(max-width:480px){.voice-actions button{flex:auto}}

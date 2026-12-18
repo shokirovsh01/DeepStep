@@ -1,0 +1,10 @@
+.colony16{display:grid;gap:14px;padding:clamp(14px,3vw,30px);border-radius:24px;border:1px solid #898ddd66;background:linear-gradient(140deg,#726eda15,#49dbff09);overflow-wrap:anywhere}
+.colony16>*{min-width:0}
+.colony16 :is(h3,p){margin:0}
+.colony16 button{justify-self:start;white-space:normal}
+.colony16 summary{cursor:pointer;font-weight:700}
+.colony16 form label{display:grid;gap:10px;flex:1 1 235px;min-width:0}
+.colony16 input{max-width:100%;min-width:0}
+.sky16{position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(#fff9 1px,transparent 1px) 0 0/47px 39px,linear-gradient(160deg,#080f2b,#594694)}
+.sky16 svg{display:block;width:100%;height:auto;max-height:215px}
+.sky16 strong{position:absolute;top:8px;left:10px;background:#0d1537de;color:white;padding:6px 11px;border-radius:12px;font-size:14px}

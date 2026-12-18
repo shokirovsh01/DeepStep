@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from apps.accounts.security import Login as TokenObtainPairView, Renew as TokenRefreshView, Complete, Security, AdminLogin
 
 from apps.checks.chat import ConversationDetailView, ConversationListView, ConversationMessageView
 from apps.checks.sandbox_view import SandboxRunView
@@ -29,7 +29,10 @@ from apps.submissions.views import (
     SubmissionVersionListCreateView,
 )
 
+admin.site.login_form = AdminLogin
 urlpatterns = [
+    path("api/v1/auth/second/", Complete.as_view()),
+    path("api/v1/security/", Security.as_view()),
     path("admin/", admin.site.urls),
 
     # Auth and users

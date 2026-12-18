@@ -1,3 +1,6 @@
+import {pack} from "./offlinePack";
+import {useStars,downloadLessons} from "./useStars";
+import Lumi from "./Lumi";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PageIntro from "../components/PageIntro";
@@ -7,6 +10,21 @@ import { useAuth } from "../context/useAuth";
 const panel = "stats-card max-w-3xl space-y-3 rounded-xl p-4";
 const field = "rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-700";
 
+function ImportProgress({storageKey}){
+ const [msg,say]=useState("");
+ return <details><summary>Загрузить результаты из офлайн-набора</summary>
+ <input type="file" accept=".json" onChange={async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+ if(file.size>32000)throw Error();
+ const ids=JSON.parse(await file.text()).deepstepLessons;
+ const allowed=Object.values(topics).flatMap(t=>t.lessons.map(l=>l.id));
+ if(!Array.isArray(ids)||!ids.length||!ids.every(x=>allowed.includes(x)))throw Error();
+ localStorage.setItem(storageKey,JSON.stringify([...new Set([...stored(storageKey),...ids])]));
+ window.dispatchEvent(new Event("lesson-finished"));say("Результаты добавлены.");
+ }catch{say("Нужен файл с результатами DeepStep.")}
+ }}/><p role="status">{msg}</p></details>;
+}
 function stored(key) {
   try {
     const items = JSON.parse(localStorage.getItem(key));
@@ -16,10 +34,12 @@ function stored(key) {
 
 export default function LearningPaths({ diagnostic = false }) {
   const [params, setParams] = useSearchParams();
-  const subject = Object.hasOwn(topics, params.get("subject")) ? params.get("subject") : "algebra";
+  const resume=params.get("resume");
+  const subject = Object.keys(topics).find(s=>topics[s].lessons.some(l=>l.id===resume)) || (Object.hasOwn(topics, params.get("subject")) ? params.get("subject") : "algebra");
   const section = topics[subject];
-  const { user } = useAuth();
-  const key = "deepstep-lessons:" + (user?.username || "guest");
+  const { user,loading } = useAuth();
+  const {key,status}=useStars(user?.username);
+  if(loading)return null;
   return <section className="space-y-5">
     <PageIntro title={diagnostic ? "Подобрать уровень" : "Маршруты по предметам"} />
     <div className="choice-pills">
@@ -28,27 +48,41 @@ export default function LearningPaths({ diagnostic = false }) {
           onClick={() => setParams({ subject: slug })}>{entry.name}</button>
       ))}
     </div>
+    <button className="choice-pill" onClick={()=>downloadLessons(subject)}>Скачать теорию · TXT</button>
+    <button className="choice-pill" onClick={()=>pack(subject)}>Офлайн-набор · теория и задачи (HTML)</button>
+    <button className="choice-pill" onClick={()=>pack()}>Все предметы · HTML</button>
+    <ImportProgress storageKey={key}/>
+    <small role="status">{status}</small>
     {diagnostic ? <Diagnostic key={subject} subject={subject} section={section} /> :
-      <RouteLessons key={key + subject} subject={subject} section={section} storageKey={key} requested={params.get("lesson")} />}
+      <RouteLessons key={JSON.stringify([key,subject,resume,params.get("lesson")])} subject={subject} section={section} storageKey={key} requested={resume||params.get("lesson")} />}
   </section>;
 }
 
 function RouteLessons({ subject, section, storageKey, requested }) {
-  const [completed, setCompleted] = useState(() => stored(storageKey));
+  const [session, setCompleted] = useState([]);
+  const completed = [...new Set([...stored(storageKey),...session])];
   const [active, setActive] = useState(section.lessons.find((item) => item.id === requested)
     || section.lessons.find((item) => !completed.includes(item.id)) || section.lessons[0]);
+  const remember=id=>{
+    try{
+      localStorage.setItem(storageKey+":last",JSON.stringify({id,pending:true}));
+      window.dispatchEvent(new Event("lesson24"));
+    }catch{/* A private session may disable storage. */}
+  };
   function finish(id) {
+    remember(id);
     if (completed.includes(id)) return;
-    const next = [...completed, id];
+    const next = [...new Set([...stored(storageKey),...completed,id])];
     setCompleted(next);
-    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Progress stays in this session. */ }
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); window.dispatchEvent(new Event("lesson-finished")); } catch { /* Progress stays in this session. */ }
   }
   return <>
     <p>{completed.filter((id) => section.lessons.some((item) => item.id === id)).length} / {section.lessons.length} тем пройдено</p>
     <div className="choice-pills">
       {section.lessons.map((item) => <button type="button" className="choice-pill" key={item.id}
-        aria-pressed={active.id === item.id} onClick={() => setActive(item)}>{completed.includes(item.id) ? "✓ " : ""}{item.title}</button>)}
+        aria-pressed={active.id === item.id} onClick={() => {setActive(item);remember(item.id)}}>{completed.includes(item.id) ? "✓ " : ""}{item.title}</button>)}
     </div>
+    <button className="choice-pill" onClick={()=>remember(active.id)}>Запомнить урок для продолжения</button>
     <Lesson key={active.id} lesson={active} onSolved={finish} />
     <Link to={"/diagnostic?subject=" + subject} className="choice-pill inline-flex">Подобрать уровень</Link>
   </>;
@@ -66,7 +100,13 @@ function Lesson({ lesson, onSolved }) {
     if (correct) onSolved(lesson.id);
   }
   return <article className={panel}>
-    <h2 className="text-xl font-bold">{lesson.title}</h2><p>{lesson.theory}</p>
+    <h2 className="text-xl font-bold">{lesson.title}</h2>
+    <Lumi task={exercise.prompt} context={lesson.title+" · подсказок взято "+hints+" · "+(status==="correct"?"решено":status==="incorrect"?"ошибка":"новая задача")}
+      mood={status==="correct"?"win":status==="incorrect"||hints?"think":"idle"}
+      message={status==="correct"?"Верно! Теперь попробуй похожую задачу без подсказок."
+        : hints?"Попробуй применить этот шаг: "+exercise.hints[hints-1]
+        : status==="incorrect"?"Давай проверим первый шаг. "+exercise.hints[0]
+        :"Сначала прочитай условие. Что уже известно и что нужно найти?"}/><p>{lesson.theory}</p>
     <p className="font-semibold">{exercise.prompt}</p>
     <form className="flex flex-wrap gap-2" onSubmit={check}>
       <input value={answer} inputMode="decimal" aria-label="Ответ задачи" required
@@ -122,3 +162,4 @@ function Diagnostic({ subject, section }) {
     </section>}
   </div>;
 }
+

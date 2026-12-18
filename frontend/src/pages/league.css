@@ -1,0 +1,38 @@
+.league{max-width:1160px;margin:auto;color:#f8f6ff;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.league :is(header,section){border-radius:24px;padding:clamp(16px,3vw,34px);border:1px solid #c4b9ff38;background:linear-gradient(132deg,#19243f,#10132b);overflow-wrap:anywhere}
+.league header{background:linear-gradient(95deg,#090c24f5,#20164c55),url('../assets/deepstep-nebula.webp') center/cover}
+.league h1{font-size:clamp(32px,5vw,64px);color:white;font-weight:850;margin-top:20px}
+.league h2{font-size:clamp(19px,2vw,26px);font-weight:750;color:white}
+.league p{color:#c4d1eb;line-height:1.5;margin:10px 0 18px;max-width:65ch}
+.league a{color:#b3dcff;font-weight:650;display:inline-block;padding:8px 0}
+.league button{border-radius:14px;padding:11px 14px;background:#aef1df;color:#0a2335;font-weight:700;min-height:46px;transition:transform .18s}
+.league button:enabled:hover{transform:translateY(-2px)}
+.league button:disabled,.league button[aria-pressed=false]{background:#293653;color:#c6d6f4}
+.league .tiers,.league .raids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:12px}
+.league .raids{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.league .raids section:first-child{background:radial-gradient(circle at 88% 5%,#6d335c,#241932 60%)}
+.league .guardian{float:right;width:22%;max-width:100px;filter:drop-shadow(0 0 12px #ff608688)}
+.league .prize{clear:both;display:grid;gap:12px;background:#070c235e;padding:13px;border-radius:16px;color:#ffda94}
+.league progress{width:100%;height:10px;accent-color:#ffd181}
+.league nav{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.league-row{display:grid;align-items:center;grid-template-columns:52px 1fr auto;padding:8px 12px;border-bottom:1px solid #ffffff24}
+.league-row[data-mine=true]{background:#388a853d;border-radius:12px}
+.league [role=status]{color:var(--text,inherit);background:#161d38;border-radius:16px;padding:14px}
+.league [role=status]:empty{display:none}
+
+.league .weekly-raids section[data-raid] {
+  --glow:#ce9eff;
+  background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 46%),#111932;
+  display:flex;flex-direction:column;align-items:stretch;min-width:0
+}
+.league .weekly-raids [data-raid=atlas]{--glow:#73f1dc}
+.weekly-raids section>small{color:var(--glow);letter-spacing:.1em;font-weight:700}
+.raid-art{width:100%;height:140px;color:var(--glow);filter:drop-shadow(0 6px 15px #05072288)}
+.raid-loot{display:flex;align-items:center;gap:14px;margin:auto 0 14px;padding:12px;background:#090f2888;border-radius:16px;color:var(--glow);font-weight:700}
+.raid-loot small{color:#ced5ec;font-weight:400}
+.raid-loot svg{flex:none}
+.weekly-raids progress{accent-color:var(--glow)}
+@media(prefers-reduced-motion:no-preference){
+  .raid-art g{animation:raidHover 4s ease-in-out infinite alternate}
+  @keyframes raidHover{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+}

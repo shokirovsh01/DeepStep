@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
+import {SecondStep} from "../components/Security";
+import SocialButtons from "../components/SocialButtons";
 import PageIntro from "../components/PageIntro";
 
 export default function Login() {
-  const { login, register } = useAuth();
-  const { t } = useI18n();
+  const [challenge,ask]=useState(null);
+  const { login, register, acceptLogin } = useAuth();
+  const { t,lang } = useI18n();
+  const [visible,reveal]=useState(false);
+  const toggle=lang==="en"?"Show password":lang==="tg"?"Нишон додани рамз":"Показать пароль";
   const navigate = useNavigate();
   const { state, search } = useLocation();
 
@@ -18,6 +23,11 @@ export default function Login() {
   const [connectionError, setConnectionError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  function finish(){
+    const next=state?.next;
+      navigate(typeof next === "string" && (/^\/(?:expeditions|daily|ai-quiz|bookmarks|learning-goal|exam|shared-quizzes|study-plan|study-journal|homework|vocabulary|my-search|notes-quiz|review-sheet|peer-review|live-quiz(?:\/[0-9a-f]{8})?|review-cards|my-work|assistant|statistics|groups(?:\/[0-9a-f-]{36})?|practice\/[0-9a-f-]{36}|games\/duel(?:\/[0-9a-f-]{36})?|games\/chess\/(?:online|[0-9a-f-]{36}))$/i).test(next) ? next : "/");
+  }
+  if(challenge)return <SecondStep challenge={challenge} cancel={()=>ask(null)} done={async data=>{await acceptLogin(data);finish()}}/>;
   async function handleSubmit(event) {
     event.preventDefault();
     setError([]);
@@ -25,12 +35,12 @@ export default function Login() {
     setSubmitting(true);
     try {
       if (mode === "login") {
-        await login(username.trim(), password);
+        const result=await login(username.trim(), password);
+        if(result.challenge){setPassword("");ask(result.challenge);return;}
       } else {
         await register(username.trim(), email.trim(), password);
       }
-      const next = state?.next;
-      navigate(typeof next === "string" && (/^\/(?:daily|ai-quiz|bookmarks|learning-goal|exam|shared-quizzes|study-plan|study-journal|homework|vocabulary|my-search|notes-quiz|review-sheet|peer-review|live-quiz(?:\/[0-9a-f]{8})?|review-cards|my-work|assistant|statistics|groups(?:\/[0-9a-f-]{36})?|practice\/[0-9a-f-]{36}|games\/duel(?:\/[0-9a-f-]{36})?)$/i).test(next) ? next : "/");
+      finish();
     } catch (err) {
       const unreachable = err instanceof TypeError || ["TimeoutError", "AbortError"].includes(err.name);
       const notConfigured = window.deepStepAndroid && err.status === 503 &&
@@ -52,7 +62,7 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-4 sm:py-10">
+    <div className="entry74">
       <div className="space-y-4">
         <PageIntro
           title={t(mode === "login" ? "login.titleLogin" : "login.titleRegister")}
@@ -68,7 +78,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => {
-                setMode("login");
+                reveal(false); setMode("login");
                 setError([]);
                 setConnectionError(false);
               }}
@@ -80,7 +90,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => {
-                setMode("register");
+                reveal(false); setMode("register");
                 setError([]);
                 setConnectionError(false);
               }}
@@ -136,7 +146,7 @@ export default function Login() {
                 id="login-password"
                 name="password"
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                type="password"
+                type={visible?"text":"password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -146,6 +156,8 @@ export default function Login() {
               />
             </div>
 
+            <label className="reveal74"><input type="checkbox" checked={visible} onChange={e=>reveal(e.target.checked)}/>{toggle}</label>
+            {mode==="login"&&<Link className="reset-link" to="/reset-password">{lang==="en"?"Forgot password?":lang==="tg"?"Рамзро фаромӯш кардед?":"Забыли пароль?"}</Link>}
             {error.length > 0 && (
               <div role="alert" className="space-y-2 rounded-2xl border border-rose-900/60 bg-rose-950/60 p-3.5 text-xs font-semibold text-rose-300">
                 {error.map((message) => <p key={message}>{message}</p>)}
@@ -168,6 +180,11 @@ export default function Login() {
                   : t("login.submitRegister")}
             </button>
           </form>
+      {mode==="login"&&<details className="login-help">
+        <summary>{lang==="en"?"Trouble signing in?":lang==="tg"?"Ворид шуда наметавонед?":"Не получается войти?"}</summary>
+        <p>{lang==="en"?"Check your username and keyboard layout. If a social account was linked, use that sign-in option. For a lost password, contact your administrator.":lang==="tg"?"Номи корбар ва забони клавиатураро санҷед. Агар ҳисоби дигар пайваст бошад, бо он ворид шавед. Барои барқарор кардани рамз ба маъмур муроҷиат кунед.":"Проверь имя пользователя и раскладку клавиатуры. Если привязывал другой способ входа, выбери его ниже. Для восстановления по почте нажми «Забыли пароль?». Если почта не указана, обратись к администратору."}</p>
+      </details>}
+      <SocialButtons register={mode === "register"} next={state?.next}/>
         </div>
       </div>
     </div>

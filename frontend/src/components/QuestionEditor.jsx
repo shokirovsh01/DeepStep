@@ -2,13 +2,13 @@ import { useI18n } from "../context/useI18n";
 
 const style = "min-w-0 rounded-lg border border-slate-300 p-2 dark:border-slate-700";
 
-export function QuestionEditor({ item, change }) {
+export function QuestionEditor({ item, change, bank = false }) {
   const { t } = useI18n();
   return (
     <fieldset className="grid gap-2 rounded-xl border border-slate-300 p-3 dark:border-slate-700">
       <label className="grid gap-1">
         {t("quiz.question")}
-        <textarea required maxLength={300} value={item.prompt} className={style} rows={2}
+        <textarea required maxLength={bank ? 950 : 300} value={item.prompt} className={style} rows={2}
           onChange={(event) => change({ ...item, prompt: event.target.value })} />
       </label>
       <div aria-label={t("shared.correct")} role="group" className="grid gap-2">
@@ -25,7 +25,7 @@ export function QuestionEditor({ item, change }) {
       </div>
       <label className="grid gap-1">
         {t("shared.explanation")}
-        <textarea required maxLength={950} className={style} rows={2} value={item.explanation}
+        <textarea required maxLength={bank ? 10000 : 950} className={style} rows={2} value={item.explanation}
           onChange={(event) => change({ ...item, explanation: event.target.value })} />
       </label>
     </fieldset>

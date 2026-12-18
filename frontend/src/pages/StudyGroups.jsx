@@ -1,3 +1,4 @@
+import GroupCourses from "./GroupCourses";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
@@ -48,6 +49,7 @@ function Groups() {
   return (
     <section className="space-y-4">
       <PageIntro title={t("nav.groups")} description={t("groups.intro")} />
+      <Link className="choice-pill inline-flex" to="/school">{t("nav.school")} →</Link>
       <form onSubmit={create} className="flex max-w-lg flex-wrap gap-2">
         <input required maxLength={120} value={title} aria-label={t("groups.name")} placeholder={t("groups.name")}
           onChange={(event) => setTitle(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 dark:border-slate-700" />
@@ -152,9 +154,16 @@ function Group({ id }) {
         {group.joined && (
           <div className="max-w-3xl space-y-2">
             <div className="choice-pills">
+              <Link className="choice-pill" to={"/groups/"+id+"/community"}>Сообщество · комнаты и проекты</Link>
+              <Link className="choice-pill" to={"/company?team="+id}>IT Sprint</Link>
+              <Link className="choice-pill" to={"/groups/" + id + "/chat"}>Чат группы</Link>
               <Link className="choice-pill" to={"/groups/" + id + "/assessments"}>Контрольные А/Б</Link>
+              <Link className="choice-pill" to={"/school?group="+id}>{t("nav.school")} →</Link>
+              <Link className="choice-pill" to={"/social?group=" + id}>Публикации и опросы</Link>
               <Link className="choice-pill" to={"/groups/" + id + "/board"}>Совместная доска</Link>
             </div>
+            <GroupCourses group={group} quizzes={quizzes} url={url} refresh={()=>api(url).then(setGroup)} />
+            {group.marathons && <Marathon group={group} />}
             <h2 className="font-bold">{t("nav.challenges")}</h2>
             {!group.assignments.length && <p>{t("groups.noAssignments")}</p>}
             <ul className="grid gap-2">
@@ -209,3 +218,48 @@ function AssignmentNote({ url, item, members, onSaved }) {
   </details>;
 }
 
+
+const medals = [[3,"Старт"],[6,"Орбита"],[10,"Сверхновая"]];
+function Marathon({group}) {
+  const [week,setWeek] = useState(0);
+  const {start,last,total,ranking} = group.marathons[week];
+  const next = medals.find(([goal])=>goal>total);
+  const target = next?.[0] ?? 10;
+  const [now,setNow] = useState(Date.now);
+  useEffect(()=>{
+    const refresh=()=>setNow(Date.now());
+    const timer=setInterval(refresh,10000);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",refresh)};
+  },[]);
+  const available = group.assignments.find(a=>!a.results.length && (!a.deadline || Date.parse(a.deadline)>now));
+  const date = value=>value.slice(5).split("-").reverse().join(".");
+  return <section aria-label="Марафон группы" className="space-y-3 rounded-2xl p-4"
+    style={{background:"radial-gradient(ellipse at 95% 0%,#463478,transparent 58%),linear-gradient(130deg,#101933,#171531)",color:"#eff4ff",border:"1px solid #514975"}}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-xl font-bold">✦ Марафон группы</h2>
+      <button type="button" className="rounded-full border px-3 py-2 text-sm" style={{color:"#e7dcff"}}
+        onClick={()=>setWeek(1-week)}>{week?"Текущая неделя →":"← Прошлая неделя"}</button>
+    </div>
+    <p className="text-sm" style={{color:"#c2c9ec"}}>{date(start)} — {date(last)} · Душанбе · {week?"Итоги недели":"Текущая неделя"}</p>
+    <div aria-live="polite"><strong className="text-2xl">{total}</strong> завершённых тестов
+      <div className="my-2 h-2 overflow-hidden rounded-full" style={{background:"#404361"}}>
+        <div className="h-full rounded-full" style={{width:Math.min(100,total/10*100)+"%",background:"linear-gradient(90deg,#7ee9df,#ae9bff,#ffce82)"}}/>
+      </div>
+      <div className="flex flex-wrap gap-2 text-sm">{medals.map(([goal,name])=>
+        <span key={goal} className="rounded-full px-2 py-1" style={{background:total>=goal?"#ffdc99":"#303451",color:total>=goal?"#352111":"#d2dafd"}}>
+          {total>=goal?"★":"☆"} {name} · {goal}</span>)}</div>
+    </div>
+    {!week && <p>{next?"До значка «"+next[1]+"» осталось "+(target-total)+".":"Все три значка недели получены!"}</p>}
+    {ranking.length>0 && <details open={ranking.length<=5}>
+      <summary className="cursor-pointer font-semibold">Рейтинг участников · {ranking.length}</summary>
+      <ol className="mt-2 space-y-1">{ranking.map(row=><li key={row.name} className="flex items-center gap-3 rounded-lg p-2"
+        style={{background:row.mine?"#394071":"#ffffff0a"}}>
+        <b style={{color:"#ffdc99"}}>#{row.rank}</b><span className="min-w-0 flex-1 break-all">{row.name}{row.mine?" · ты":""}</span>
+        <b>{row.done}</b></li>)}</ol>
+    </details>}
+    <p className="text-sm" style={{color:"#c2c9ec"}}>Каждый участник приносит одно очко за каждый завершённый тест из заданий группы. В понедельник начинается новый зачёт.</p>
+    {!week && !group.owner && available && <Link className="inline-block rounded-xl px-4 py-2 font-bold" style={{background:"#bdeee7",color:"#152444"}} to={"/practice/"+available.id}>Пройти тест →</Link>}
+    {!week && !group.assignments.length && <p>{group.owner?"Назначь группе первый тест, чтобы начать марафон.":"Марафон начнётся, когда в группе появятся задания."}</p>}
+  </section>;
+}

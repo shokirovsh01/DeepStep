@@ -1,0 +1,16 @@
+.subjects .view23,.subjects .world23{background:radial-gradient(ellipse at 70% 40%,#182d53,#080c22);border:1px solid #778bd74d;border-radius:20px;overflow:hidden}
+.subjects .world23{position:relative;margin:14px auto}
+.subjects .world23 canvas{width:100%;height:auto;margin:0}
+.subjects .world23 button{position:absolute;transform:translate(-50%,-50%);padding:0;width:12px;min-height:12px;height:12px;border-radius:50%;background:#ffac65;border:1px solid #321430}
+.subjects .world23 button[aria-pressed=true]{background:white;box-shadow:0 0 0 6px #ff8444bb;z-index:1}
+.stats23{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:18px 0}
+.stats23 div,.word23{border:1px solid #94aaff44;border-radius:16px;padding:16px;background:linear-gradient(125deg,#1b3752,#24224e);overflow-wrap:anywhere}
+.stats23 strong{display:block;color:#9bf5d6;font-size:19px}
+.word23{font-size:clamp(21px,4vw,32px);text-align:center;margin:16px auto}
+.subjects progress{width:100%;accent-color:#92ffd6;display:block;margin:10px 0}
+.subjects summary{color:#a6f4ec;cursor:pointer;padding-block:12px}
+.subjects button:disabled{opacity:.7}
+.bar23{height:18px;background:#39435e;border-radius:12px;overflow:hidden;display:flex;margin-block:16px}
+.subjects article{overflow-wrap:anywhere}
+.subjects .lab-options button{max-width:100%}
+.location23{display:block;width:100%;min-width:0;background:#182344;color:#fff;border:1px solid #899dee77;border-radius:12px;padding:12px;font-size:16px}

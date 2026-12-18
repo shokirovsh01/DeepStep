@@ -1,0 +1,21 @@
+.arcade20{max-width:780px;margin:auto;padding:clamp(12px,3vw,28px);border-radius:24px;background:radial-gradient(ellipse at top right,#37316a,transparent 65%),#101831;color:#eef4ff;border:1px solid #8982da77;overflow-wrap:anywhere}
+.arcade20>div{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.arcade20 h2{font-size:clamp(20px,3vw,29px);font-weight:750;color:#fff}
+.arcade20 button,.arcade20 input,.arcade20 textarea{border-radius:14px;min-height:44px;background:#26335a;color:white;padding:10px 14px;border:1px solid #858ed066;max-width:100%;margin:3px}
+.arcade20 input,.arcade20 textarea{background:#080e22;min-width:0;width:calc(100% - 6px)}
+.arcade20 button:hover:enabled,.arcade20 button[aria-pressed=true]{background:#98f1df;color:#0a1834}
+.arcade20>button{margin-top:23px;background:transparent}
+.arcade20 button:disabled{opacity:.7}
+.arcade20 .city20{width:100%;height:clamp(200px,40vh,390px);object-fit:cover;border-radius:18px}
+.pairs20,.fog20,.jump20{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pairs20 button{padding:4px;font-size:clamp(12px,2vw,17px);overflow-wrap:anywhere;min-height:65px}
+.fog20{grid-template-columns:repeat(8,1fr);width:min(100%,540px);margin:auto}
+.arcade20 .fog20 button{min-height:0;margin:0;padding:0;aspect-ratio:1;font:clamp(18px,6vw,44px)/1 serif;color:#0d1730;border:0;border-radius:0;opacity:1}
+.fog20 .mist20{background:#202841;box-shadow:inset 0 0 9px #080c1d}
+.fog20 .light20{background:#e4e5ff}
+.fog20 .dark20{background:#97a4d1}
+.arcade20 .fog20 button[aria-pressed=true]{background:#7ef8cd}
+.jump20{position:relative;grid-template-columns:repeat(3,1fr);padding:85px 0;background:linear-gradient(#13162e55,#11193777),url('../assets/deepstep-nebula.webp') center/cover;border-radius:18px}
+.jump20 span{position:absolute;transform:translateX(-50%);font-size:38px;pointer-events:none}
+.jump20 button{border-bottom:5px solid #76dfdf}
+@media(prefers-reduced-motion:no-preference){.jump20 span{transition:left .38s,bottom .42s cubic-bezier(.3,1.7,.5,1)}}

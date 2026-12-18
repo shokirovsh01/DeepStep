@@ -1,3 +1,4 @@
+import ToolCard from "../components/ToolCard";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
@@ -51,6 +52,7 @@ export default function PracticeMenu({ shared = false }) {
   return (
     <section className="space-y-5">
       <PageIntro title={t(shared ? "shared.title" : "exam.title")} description={t(shared ? "shared.intro" : "exam.intro")} />
+      {!shared && <div className="study-related"><ToolCard slug="oral-exam"/><ToolCard slug="exam-plan"/></div>}
       {loading ? <p role="status">{t("common.loading")}</p> : !user ? (
         <Link to="/login" state={{ next: shared ? "/shared-quizzes" : "/exam" }} className="choice-pill">{t("nav.login")}</Link>
       ) : <>

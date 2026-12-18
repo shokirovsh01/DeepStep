@@ -1,0 +1,19 @@
+.social22{max-width:850px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.social22 :is(header,article){padding:clamp(15px,3vw,28px);background:linear-gradient(125deg,#182441,#141331);border:1px solid #9b8ded45;border-radius:23px;color:#f3f5ff}
+.social22 header{background:linear-gradient(100deg,#090c24ee,#15103955),url('../assets/deepstep-nebula.webp') center/cover}
+.social22 h1{font-weight:850;font-size:clamp(28px,5vw,49px);color:white;margin-block:14px}
+.social22 h2,.social22 h2 button{font-size:23px;font-weight:750;color:white;text-align:left}
+.social22 h2 button{padding:0;background:none;border:none}
+.social22 h3{font-weight:700;margin-top:20px;font-size:20px}
+.social22 p{white-space:pre-wrap;line-height:1.6;margin:12px 0}
+.social22 small,.social22 a{color:#9dddee;font-weight:600}
+.social22 button{min-height:44px;max-width:100%;padding:9px 15px;border-radius:15px;border:1px solid #a891ef69;background:#25294c;color:white;font-weight:600;margin:3px}
+.social22 header button,.social22 button[aria-pressed=true],.social22 button:hover:enabled{background:#a1f6df;color:#0d2341}
+.social22 :is(input,textarea,select){width:100%;min-width:0;padding:12px;border-radius:14px;border:1px solid #889add70;font-size:16px;background:#0c142c;color:white}
+.social22 form{display:grid;gap:12px;margin:12px 0;grid-template-columns:minmax(0,1fr)}
+.social22 .filters22{grid-template-columns:minmax(0,1fr) auto}
+.social22 .filters22 select{grid-column:1/-1}
+.social22 .by22{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.social22 video{width:100%;max-height:52vh;background:black;border-radius:18px;margin-block:12px}
+.reply22{padding:14px 0;border-top:1px solid #a6a9fe44}
+.social22 [role=status]:empty{display:none}

@@ -10,7 +10,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.accounts.models import Notification
+from apps.accounts.notification_events import group_recipients, notify
 
 from .models import Assessment, PracticeAttempt, PracticeSet, QuizQuestion, StudyGroup
 from .practice import bank_question, grade, public_questions
@@ -72,10 +72,8 @@ class GroupAssessmentsView(GenericAPIView):
             for label, questions in (("А", left), ("Б", right))
         ]
         item = Assessment.objects.create(group=group, title=data["title"], variant_a=packs[0], variant_b=packs[1])
-        Notification.objects.bulk_create([
-            Notification(user_id=member, title=group.title, message=data["title"])
-            for member in group.members.values_list("pk", flat=True)
-        ])
+        notify(group_recipients(group, request.user, include_owner=False), group.title,
+               f"Новая контрольная: {item.title}", f"/assessment/{item.pk}")
         return Response({"id": item.pk}, status=status.HTTP_201_CREATED)
 
 

@@ -1,3 +1,4 @@
+import Loading from "./components/Loading";
 import { lazy, Suspense } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
@@ -7,7 +8,7 @@ const App = lazy(() => import("./App"));
 const OfflineApp = lazy(() => import("./OfflineApp"));
 
 export default function AppRoot({ offline }) {
-  const loading = <p role="status" className="p-5">DeepStep…</p>;
+  const loading = <Loading/>;
   if (offline) {
     return <I18nProvider><Suspense fallback={loading}><OfflineApp /></Suspense></I18nProvider>;
   }

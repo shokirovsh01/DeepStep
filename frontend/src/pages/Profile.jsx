@@ -1,3 +1,4 @@
+import {PlanCard} from "./PlanTools";
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { TitleBadge } from "../components/MemberBadge";
@@ -7,7 +8,9 @@ import TelegramConnection from "../components/TelegramConnection";
 import { useI18n } from "../context/useI18n";
 import { LANGUAGES } from "../i18n/messages";
 import Dropdown from "../components/Dropdown";
-import PageIntro from "../components/PageIntro";
+import Security from "../components/Security";
+import SocialButtons from "../components/SocialButtons";
+import LearningIcon from "../components/LearningIcon";
 
 const THEMES = [
   { value: "light", key: "profile.themeLight" },
@@ -218,37 +221,43 @@ export default function Profile() {
   const avatarSrc = user.avatar ? mediaUrl(user.avatar) : BLANK_AVATAR;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <PageIntro title={t("profile.title")} tone="blue" mark="◎" />
+    <div className="ds-account max-w-2xl mx-auto space-y-6">
+      <Security/>
+      <SocialButtons link/>
 
       {/* User Header Stats Card */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white shadow-xl shadow-slate-950/10 flex flex-col sm:flex-row items-center gap-5">
+      <div className="live33 p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white shadow-xl shadow-slate-950/10 flex flex-col sm:flex-row items-center gap-5">
         <img
           src={avatarSrc}
           alt={user.username}
-          className="w-20 h-20 rounded-full object-cover ring-4 ring-indigo-500/40 bg-slate-800"
+          className="portrait33 w-20 h-20 rounded-full object-cover ring-4 ring-indigo-500/40 bg-slate-800"
         />
         <div className="space-y-1 text-center sm:text-left flex-1">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <h2 className="text-xl font-bold">{user.username}</h2>
+            <div><small>{t("profile.title")}</small><h1>{user.username}</h1></div>
             <div className="flex flex-wrap gap-1"><TitleBadge title={user.title} /><TitleBadge title={user.badge} /></div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-400/30">
+            <span className="ds-level">
               ★ {user.xp} XP
+              <span className="xp33"><span style={{width:(user.xp%100)+"%"}}/></span>
+              <small>{user.xp%100} / 100 XP</small>
             </span>
           </div>
-          <p className="text-xs text-slate-300">{user.email || "No email"}</p>
+          {user.email && <p className="text-xs text-slate-300">{user.email}</p>}
           <p className="text-[11px] text-slate-400">
             {t("profile.registered")}: {new Date(user.created_at).toLocaleDateString()}
           </p>
         </div>
       </div>
 
-      <div className="choice-pills">
-        <Link to={"/profiles/" + encodeURIComponent(user.username)} className="choice-pill">{t("publicProfile.viewMine")}</Link>
-        <Link to="/title-cases" className="choice-pill">{t("nav.title-cases")}</Link>
-        <Link to="/achievements" className="choice-pill">{t("achievement.gallery")}</Link>
-        <Link to="/statistics" className="choice-pill">{t("nav.statistics")}</Link>
-      </div>
+      <nav className="ds-links">
+        <Link to="/personal#design" ><LearningIcon name="art" bare/>Оформление профиля</Link>
+        <Link to={"/profiles/" + encodeURIComponent(user.username)} ><LearningIcon name="peerReview" bare/>{t("publicProfile.viewMine")}</Link>
+        <Link to="/title-cases" ><LearningIcon name="shared" bare/>{t("nav.title-cases")}</Link>
+        <Link to="/achievements" ><LearningIcon name="leaderboard" bare/>{t("achievement.gallery")}</Link>
+        <Link to="/statistics" ><LearningIcon name="progress" bare/>{t("nav.statistics")}</Link>
+        <Link to="/career" ><LearningIcon name="university" bare/>{t("nav.career")}</Link>
+      </nav>
+      <PlanCard key={"plan"+user.username}/>
       <ProfileForm key={user.id} user={user} onSaved={setUser} />
       <TelegramConnection key={user.id} />
     </div>

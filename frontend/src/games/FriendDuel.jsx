@@ -76,7 +76,7 @@ export default function FriendDuel() {
   if (loading) return <p role="status">{t("common.loading")}</p>;
   if (!user) return <Link to="/login" state={{ next: matchId ? path + matchId : "/games/duel" }} className="choice-pill">{t("nav.login")}</Link>;
   if (!matchId) return (
-    <div className="space-y-4">
+    <div className="duels74 space-y-4">
       <p>{t("duel.intro")}</p>
       <button type="button" onClick={() => act()} disabled={busy} className="gradient-btn rounded-xl px-4 py-2">{t("duel.create")}</button>
       {error && <p role="alert">{t(error)}</p>}

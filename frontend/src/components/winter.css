@@ -1,0 +1,25 @@
+.winter-switch[aria-pressed=true]{background:linear-gradient(145deg,#176b63,#123551);color:#d4fffb;border-color:#6adecd;box-shadow:0 0 15px #39e8c332}
+.winter-lights{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;contain:strict}
+.winter-wire{display:flex;height:10px}
+.winter-on .winter-wire svg{height:10px}
+.winter-lights i{transform:scale(.67);transform-origin:top}
+.winter-on :is(.site-tools,.app-top-inner,.galaxy-top){padding-top:15px}
+.winter-on .galaxy-top{border-bottom-color:transparent}
+.winter-on .app-top-inner{height:auto;padding-bottom:6px}
+.winter-lights{mask-image:linear-gradient(#000 0 12px,transparent 13px 70px,#000 110px)}
+.winter-wire svg{width:10%;height:24px}
+.winter-lights i{position:absolute;width:6px;height:9px;background:currentColor;border-radius:55% 55% 80% 80%;box-shadow:0 0 5px currentColor,0 0 13px currentColor;animation:festive-light 2.8s ease-in-out infinite alternate}
+.winter-lights b{position:absolute;top:-8px;border-radius:50%;aspect-ratio:1;background:#e2f8ff;box-shadow:0 0 4px #9aebff;opacity:.48;animation:festive-snow linear infinite}
+.winter-on :is(.app-bottom,.career-card,.world26){background-image:linear-gradient(115deg,#129a8426,transparent 55%,#bd314122);border-color:#53bda366}
+.winter-on .meteor-field{background:radial-gradient(ellipse at 28% 5%,#21c38d33,transparent 48%),radial-gradient(ellipse at 78% 70%,#da446027,transparent 48%)}
+.winter-on :is(.app-brand,.galaxy-brand,.site-brand) img{filter:drop-shadow(0 0 7px #6ae9bc)}
+@keyframes festive-light{to{opacity:.42}}
+@keyframes festive-snow{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(4vw,53vh,0)}100%{transform:translate3d(-2vw,106vh,0)}}
+@media(max-width:700px){.winter-wire svg:nth-child(n+5),.winter-lights i:nth-of-type(n+17),.winter-lights b:nth-of-type(n+22){display:none}.winter-wire svg{width:25%}.winter-lights i{left:calc(var(--bulb)*6.25%)!important}}
+@media(max-width:380px){.app-top .app-brand:has(+.app-actions .winter-switch){font-size:0;gap:0}.app-top .app-actions:has(.winter-switch){gap:3px}}
+@media(prefers-reduced-motion:reduce){.winter-lights b{display:none}.winter-lights i{animation:none}}
+@media print{.winter-lights{display:none}}
+@media(prefers-reduced-motion:reduce){
+ .winter-lights b:nth-of-type(-n+20){display:block;animation:none;top:var(--snow-y);opacity:.55}
+ .winter-lights b:nth-of-type(3n)::before{content:"❄";position:absolute;transform:translate(-35%,-43%);color:#dcfaff;font-size:15px}
+}

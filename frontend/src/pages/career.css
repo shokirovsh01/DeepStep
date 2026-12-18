@@ -1,0 +1,13 @@
+.career{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:980px;margin:20px auto;overflow-wrap:anywhere}
+.career-card{border:1px solid #858ac855;border-radius:22px;padding:clamp(16px,3vw,30px);background:linear-gradient(115deg,#867df51c,#3ec5eb08)}
+.career header{background:radial-gradient(ellipse at top right,#a67afa44,transparent 60%),linear-gradient(115deg,#588fea20,#36dac810)}
+.career-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.career button{width:fit-content;max-width:100%;min-height:44px;padding:10px 16px;border-radius:16px;background:#848bdd1c;color:inherit;border:1px solid #898ddc66;cursor:pointer;white-space:normal}
+.career button:hover,.career button[aria-pressed=true]{background:#c6caff;color:#161d45}
+.career button:disabled{opacity:.6;cursor:default}
+.career p,.career label,.career details{display:block;margin:14px 0;line-height:1.55}
+.career input,.career textarea,.career pre{display:block;box-sizing:border-box;width:100%;padding:12px;margin:8px 0;border:1px solid #888acc66;border-radius:12px;background:#55588a12;color:inherit;font-size:16px}
+.career pre{white-space:pre-wrap;max-height:24rem;overflow:auto}
+.career progress{width:100%;accent-color:#9787eb}
+.career a{text-decoration:underline;text-underline-offset:4px}
+.career summary{cursor:pointer}

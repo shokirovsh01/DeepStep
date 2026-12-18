@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -6,6 +7,8 @@ from rest_framework import serializers, status
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+
+from apps.accounts.notification_events import notify
 
 from .models import GameDuel
 
@@ -80,10 +83,13 @@ class DuelDetailView(GenericAPIView):
         return Response(self.get_serializer(self.visible_match()).data, headers={"Cache-Control": "no-store"})
 
     @extend_schema(operation_id="duels_join_match", request=None, responses=DuelSerializer)
+    @transaction.atomic
     def post(self, request, duel_id):
         match = self.visible_match()
         if request.user.pk not in (match.host_id, match.guest_id):
-            GameDuel.objects.filter(pk=match.pk, guest__isnull=True).update(guest=request.user, updated_at=timezone.now())
+            if GameDuel.objects.filter(pk=match.pk, guest__isnull=True).update(guest=request.user, updated_at=timezone.now()):
+                notify([match.host_id], "Вызов на дуэль", f"{request.user.username} присоединился к игре.",
+                       f"/games/duel/{match.pk}")
         return Response(self.get_serializer(self.visible_match()).data)
 
 

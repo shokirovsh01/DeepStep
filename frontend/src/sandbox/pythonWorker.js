@@ -35,6 +35,19 @@ self.onmessage = async ({ data }) => {
     });
 
     try {
+      const {files = [], entry = "main.py"} = data;
+      const fs = python.FS;
+      fs.mkdirTree("/project");
+      for (const {name, code: body} of files) {
+        if (name.split("/").some(part => !part || part===".." || part===".")) throw Error("Некорректный путь");
+        const path = "/project/" + name;
+        fs.mkdirTree(path.slice(0,path.lastIndexOf("/")));
+        fs.writeFile(path,body);
+      }
+      fs.chdir("/project");
+      const folder = entry.split("/").slice(0,-1).join("/");
+      python.runPython("import sys; sys.path.insert(0, '/project'); sys.path.insert(0, " +
+        JSON.stringify("/project/" + folder) + "); del sys");
       python.runPython(code);
       self.postMessage({ status: "success", stdout: stdout.text(), stderr: stderr.text() });
     } catch (error) {

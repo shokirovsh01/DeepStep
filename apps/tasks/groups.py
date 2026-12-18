@@ -1,3 +1,7 @@
+from datetime import timedelta, timezone as fixed_zone
+from django.db.models import Count, Exists, OuterRef
+from django.utils import timezone
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
@@ -6,7 +10,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.accounts.models import Notification
+from apps.accounts.notification_events import group_recipients, notify
 
 from .models import AssignmentFeedback, GroupAssignment, PracticeAttempt, PracticeSet, StudyGroup
 from .practice import grade
@@ -47,6 +51,33 @@ class StudyGroupsView(GenericAPIView):
         return Response(summary(group, request.user), status=status.HTTP_201_CREATED)
 
 
+def group_marathons(group, viewer):
+    # Monday midnight in Dushanbe. An attempt is unique per user and practice.
+    now = timezone.now().astimezone(fixed_zone(timedelta(hours=5)))
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    assigned = group.assignments.filter(practice_id=OuterRef("practice_id"), assigned_at__lte=OuterRef("finished_at"))
+    completed = PracticeAttempt.objects.filter(
+        Exists(assigned), user__joined_study_groups=group,
+        finished_at__gte=monday - timedelta(days=7), finished_at__lte=now,
+    )
+    weeks = []
+    for start in (monday, monday - timedelta(days=7)):
+        end = start + timedelta(days=7)
+        rows = completed.filter(finished_at__gte=start, finished_at__lt=end).values(
+            "user_id", "user__username"
+        ).annotate(done=Count("pk")).order_by("-done", "user__username")
+        ranking = []
+        rank = 0
+        for index, row in enumerate(rows, 1):
+            if not ranking or ranking[-1]["done"] != row["done"]:
+                rank = index
+            ranking.append({"name": row["user__username"], "mine": row["user_id"] == viewer.pk,
+                            "done": row["done"], "rank": rank})
+        weeks.append({"start": start.date(), "last": (end - timedelta(days=1)).date(),
+                      "total": sum(r["done"] for r in ranking), "ranking": ranking})
+    return weeks
+
+
 class StudyGroupDetailView(GenericAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CreateGroupSerializer
@@ -57,6 +88,7 @@ class StudyGroupDetailView(GenericAPIView):
         data = summary(group, request.user)
         data["joined"] = data["owner"] or group.members.filter(pk=request.user.pk).exists()
         if data["joined"]:
+            data["marathons"] = group_marathons(group, request.user)
             assignments = list(group.assignments.select_related("practice").prefetch_related("comments__learner")[:50])
             members = list(group.members.order_by("username").values_list("username", flat=True)) if data["owner"] else []
             attempts = PracticeAttempt.objects.filter(
@@ -85,10 +117,13 @@ class StudyGroupDetailView(GenericAPIView):
         return Response(data, headers={"Cache-Control": "no-store"})
 
     @extend_schema(operation_id="study_group_join", request=None)
+    @transaction.atomic
     def post(self, request, pk):
         group = get_object_or_404(StudyGroup, pk=pk)
         if group.owner_id != request.user.pk:
-            group.members.add(request.user)
+            _, created = StudyGroup.members.through.objects.get_or_create(studygroup=group, user=request.user)
+            if created:
+                notify([group.owner_id], group.title, f"{request.user.username} вступил в группу.", f"/groups/{group.pk}")
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -97,6 +132,7 @@ class StudyGroupAssignView(GenericAPIView):
     serializer_class = AssignPracticeSerializer
 
     @extend_schema(operation_id="study_group_assign_practice")
+    @transaction.atomic
     def post(self, request, pk):
         group = get_object_or_404(StudyGroup, pk=pk, owner=request.user)
         form = self.get_serializer(data=request.data)
@@ -111,10 +147,8 @@ class StudyGroupAssignView(GenericAPIView):
         else:
             _, created = GroupAssignment.objects.get_or_create(group=group, practice=practice)
         if created:
-            Notification.objects.bulk_create([
-                Notification(user_id=pk, title=group.title, message=practice.title)
-                for pk in group.members.values_list("pk", flat=True)
-            ])
+            notify(group_recipients(group, request.user, include_owner=False), group.title,
+                   f"Новое задание: {practice.title}", f"/groups/{pk}")
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -128,6 +162,7 @@ class StudyGroupFeedbackView(GenericAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = AssignmentFeedbackSerializer
 
+    @transaction.atomic
     def post(self, request, pk):
         group = get_object_or_404(StudyGroup, pk=pk, owner=request.user)
         form = self.get_serializer(data=request.data)
@@ -135,8 +170,11 @@ class StudyGroupFeedbackView(GenericAPIView):
         data = form.validated_data
         learner = get_object_or_404(group.members, username=data["learner"])
         assignment = get_object_or_404(group.assignments, practice_id=data["practice_id"])
+        previous = AssignmentFeedback.objects.filter(assignment=assignment, learner=learner).first()
         AssignmentFeedback.objects.update_or_create(
             assignment=assignment, learner=learner, defaults={"message": data["message"]},
         )
+        if not previous or previous.message != data["message"]:
+            notify([learner.pk], group.title, f"Комментарий к заданию: {assignment.practice.title}", f"/groups/{pk}")
         return Response(status=status.HTTP_204_NO_CONTENT)
 

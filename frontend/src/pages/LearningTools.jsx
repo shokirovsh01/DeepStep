@@ -12,10 +12,10 @@ export default function LearningTools({ bookmarks = false }) {
   const { user, loading } = useAuth();
 
   return (
-    <section className="space-y-5">
+    <section className={"ds-library "+(bookmarks?"ds-saved":"ds-goals")}>
       <PageIntro title={t(bookmarks ? "nav.bookmarks" : "nav.learning-goal")}
         description={t(bookmarks ? "bookmarks.intro" : "goal.intro")} tone="blue" />
-      <nav className="choice-pills" aria-label={t("learningTools.title")}>
+      <nav className="library-tabs" aria-label={t("learningTools.title")}>
         <NavLink to="/learning-goal" className="choice-pill" aria-pressed={!bookmarks}>{t("nav.learning-goal")}</NavLink>
         <NavLink to="/bookmarks" className="choice-pill" aria-pressed={bookmarks}>{t("nav.bookmarks")}</NavLink>
       </nav>
@@ -65,8 +65,8 @@ function Bookmarks() {
     <div className="space-y-3">
       {error && <p role="alert">{t("learningTools.error")}</p>}
       {!items && !error && <p role="status">{t("common.loading")}</p>}
-      {items?.length === 0 && <p>{t("bookmarks.empty")}</p>}
-      <ul className="grid max-w-3xl gap-2">
+      {items?.length === 0 && <div className="library-empty"><p>{t("bookmarks.empty")}</p><Link to="/challenges">{t("nav.challenges")} →</Link><Link to="/my-work">{t("nav.my-work")} →</Link></div>}
+      <ul className="grid md:grid-cols-2 gap-3">
         {items?.map((item) => (
           <li key={item.id} id={String(item.id)} tabIndex={-1} className="stats-card space-y-2 rounded-xl p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -132,7 +132,7 @@ function Goal() {
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="library-goal space-y-4">
       {error && <p role="alert">{t("learningTools.error")}</p>}
       {!categories && !error && <p role="status">{t("common.loading")}</p>}
       {goal && (

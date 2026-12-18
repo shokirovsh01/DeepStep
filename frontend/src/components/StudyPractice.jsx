@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
+import LearningIcon from "./LearningIcon";
 import RevisionComparison, { SolutionPhoto } from "./RevisionComparison";
 import SimilarStudyProblem from "./SimilarStudyProblem";
 import LessonLink from "./LessonLink";
@@ -212,9 +213,9 @@ export default function StudyPractice({ initialWork, initialExercise, trainingPa
             disabled={busy || editing}
             aria-pressed={option === subject}
             onClick={() => selectSubject(option)}
-            className="choice-pill"
+            className="choice-pill subject-pill"
           >
-            {t("study." + option)}
+            <LearningIcon name={option} bare />{t("study." + option)}
           </button>
         ))}
       </div>}

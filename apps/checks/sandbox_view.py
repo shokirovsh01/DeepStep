@@ -13,6 +13,7 @@ class SandboxInputSerializer(serializers.Serializer):
     language = serializers.ChoiceField(choices=tuple(LANGUAGES))
     code = serializers.CharField(max_length=16000, trim_whitespace=False)
     locale = serializers.ChoiceField(choices=("ru", "en", "tg"), default="ru")
+    browser_project = serializers.BooleanField(default=False)
     runtime_error = serializers.CharField(max_length=4000, required=False)
 
     def validate_code(self, value):
@@ -36,12 +37,19 @@ class SandboxRunView(GenericAPIView):
     throttle_classes = [SandboxThrottle]
 
     def post(self, request):
+        from apps.accounts.operations import require_available
+        require_available("sandbox")
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         language = serializer.validated_data["language"]
         code = serializer.validated_data["code"]
         locale = serializer.validated_data["locale"]
         runtime_error = serializer.validated_data.get("runtime_error")
+        if serializer.validated_data["browser_project"]:
+            if language not in ("python", "javascript") or runtime_error:
+                raise serializers.ValidationError({"detail": "Unsupported browser project."})
+            # Authorize the run here. The browser runtime checks the complete module graph.
+            return Response({"mode": "local", "status": "project_ready"})
         runner = settings.SANDBOX_RUNNER_SOCKET if language != "python" else ""
         use_docker = settings.SANDBOX_USE_DOCKER or bool(runner)
         if runtime_error and (language not in ("python", "javascript") or use_docker):

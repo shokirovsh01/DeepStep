@@ -1,8 +1,10 @@
+import {reducedMotionQuery} from "../motion";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import SaveMistakes from "./SaveMistakes";
 import ReportQuestion from "./ReportQuestion";
 import LessonLink from "./LessonLink";
+import LearningIcon from "./LearningIcon";
 import { api } from "../api/client";
 import { useI18n } from "../context/useI18n";
 import { useAuth } from "../context/useAuth";
@@ -82,7 +84,7 @@ export default function QuizPractice() {
   const { user, setUser } = useAuth();
   const [categories, setCategories] = useState(null);
   const [categoryGroup, setCategoryGroup] = useState("all");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("subject") || "");
   const [category, setCategory] = useState(null);
   const [round, setRound] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -103,7 +105,7 @@ export default function QuizPractice() {
 
   useEffect(() => {
     if (round) {
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduceMotion = reducedMotionQuery().matches;
       form.current?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
     }
   }, [round]);
@@ -186,20 +188,22 @@ export default function QuizPractice() {
 
   return (
     <section className="space-y-5">
-      <div className="space-y-2">
+      <div className="quiz-catalog space-y-2">
         <h2 className="text-lg font-semibold">{t("quiz.category")}</h2>
         <p className="text-sm text-slate-600 dark:text-slate-400">{t("quiz.instructions")}</p>
         <p className="text-xs text-slate-600 dark:text-slate-400">{t("quiz.xpRules")}</p>
-        {Boolean(categories?.length) && <div className="space-y-3 py-2">
+        {Boolean(categories?.length) && <div className="catalog-toolbar">
           <div className="choice-pills" role="group" aria-label={t("quiz.groupLabel")}>
             {categoryGroups.filter((group) => group === "all" || availableGroups.has(group)).map((group) => (
-              <button type="button" key={group} className="choice-pill" aria-pressed={categoryGroup === group}
-                onClick={() => setCategoryGroup(group)}>{t("quiz.group." + group)}</button>
+              <button type="button" key={group} className="choice-pill subject-pill" aria-pressed={categoryGroup === group}
+                onClick={() => setCategoryGroup(group)}><LearningIcon name={group} bare />{t("quiz.group." + group)}</button>
             ))}
           </div>
-          <input type="search" className="w-full max-w-md rounded-xl border border-slate-400 bg-transparent px-3 py-2 dark:border-slate-600"
-            value={search} onChange={(event) => setSearch(event.target.value)} aria-label={t("quiz.findCategory")}
-            placeholder={t("quiz.findCategory")} />
+          <div className="catalog-search">
+            <LearningIcon name="search" bare />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+              aria-label={t("quiz.findCategory")} placeholder={t("quiz.findCategory")} />
+          </div>
         </div>}
         {Boolean(categories?.length) && visibleCategories.length === 0 && <p role="status">{t("quiz.noMatches")}</p>}
         <div className="topic-grid">
@@ -213,11 +217,12 @@ export default function QuizPractice() {
                 aria-pressed={category?.slug === option.slug}
                 className="topic-card"
               >
-                <span className="min-w-0">
+                <LearningIcon name={option.slug} />
+                <span className="topic-copy min-w-0">
                   <span className="topic-name">{option.name}</span>
                   <span className="topic-count">{t("learning.bankCount")} {option.question_count}</span>
                 </span>
-                <span aria-hidden="true" className="topic-arrow">→</span>
+                <span className="topic-arrow" aria-hidden="true"><LearningIcon name="arrow" bare /></span>
               </button>
             );
           })}
@@ -299,7 +304,7 @@ export default function QuizPractice() {
               <p role="status" className="font-semibold">{t("quiz.score")} {result.score} / {result.total}</p>
               {result.retry_token && <SaveMistakes key={result.attempt_id} attemptId={result.attempt_id} />}
               {user && result.retry_token && <Link className="text-sm underline" to="/review-cards">{t("nav.review-cards")}</Link>}
-              {result.xp_earned > 0 && <p className="text-sm font-semibold">+{result.xp_earned} XP</p>}
+              {result.xp_earned > 0 && <p role="status" className="earned74">✦ +{result.xp_earned} XP</p>}
               {user && result.score > 0 && result.xp_earned === 0 && (
                 <p className="text-sm">{t("quiz.xpAlready")}</p>
               )}

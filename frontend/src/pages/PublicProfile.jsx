@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import CareerShowcase from "../components/CareerShowcase";
 import { ProfilePortfolio } from "../components/Portfolio";
 import { MemberAvatar, TitleBadge } from "../components/MemberBadge";
 import { useAuth } from "../context/useAuth";
@@ -34,6 +35,7 @@ export default function PublicProfile() {
     <section className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap gap-2">
         <Link to="/leaderboard" className="choice-pill">← {t("rank.title")}</Link>
+        {profile && <Link className="choice-pill" to={viewer === username ? "/friends" : "/friends?user="+encodeURIComponent(username)}>{viewer === username ? "Мои друзья" : "Добавить в друзья"}</Link>}
         {profile && viewer === username && <Link to="/profile" className="choice-pill">{t("shell.profileSettings")}</Link>}
       </div>
       {!current && <p role="status">{t("common.loading")}</p>}
@@ -74,6 +76,7 @@ export default function PublicProfile() {
               </ul>
             </section>
           )}
+          <CareerShowcase key={"career:"+username} username={username}/>
           <ProfilePortfolio key={username} username={username} />
           <div className="member-details">
             <section className="member-section">
@@ -126,3 +129,4 @@ export default function PublicProfile() {
     </section>
   );
 }
+

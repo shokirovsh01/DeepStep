@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import LiveLobby,{Invite} from "./LiveLobby";
+import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import PageIntro from "../components/PageIntro";
 import { useAuth } from "../context/useAuth";
@@ -7,24 +8,11 @@ import { useAuth } from "../context/useAuth";
 export default function LiveQuiz() {
   const { user, loading } = useAuth();
   const { code } = useParams();
-  const navigate = useNavigate();
-  const [input, setInput] = useState("");
   return <section className="space-y-5">
     <PageIntro title="Живая викторина" />
     {loading ? <p role="status">Загрузка…</p> : !user ? <Link to="/login" className="choice-pill"
-      state={{ next: code ? "/live-quiz/" + code : "/live-quiz" }}>Войти</Link> :
-      code ? <Room key={user.username + code} code={code} /> : <>
-        <p>Введи код, который дал ведущий. Ведущий запускает викторину из учебной группы.</p>
-        <form className="flex max-w-lg flex-wrap gap-2" onSubmit={(event) => {
-          event.preventDefault();
-          navigate("/live-quiz/" + input.trim().toUpperCase());
-        }}>
-          <input className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 dark:border-slate-700"
-            aria-label="Код викторины" minLength={8} maxLength={8} pattern="[0-9a-fA-F]{8}" required value={input}
-            onChange={(e) => setInput(e.target.value)} placeholder="Код викторины" />
-          <button type="submit" className="gradient-btn rounded-lg px-3 py-2">Войти по коду</button>
-        </form>
-      </>}
+      state={{ next: code ? "/live-quiz/" + code : "/live-quiz"+location.search }}>Войти</Link> :
+      code ? <Room key={user.username + code} code={code} /> : <LiveLobby/>}
   </section>;
 }
 
@@ -98,15 +86,15 @@ function Room({ code }) {
     finally { setBusy(false); }
   }
 
-  const label = { waiting: "Начать", question: "Показать разбор раунда", review: "Следующий вопрос" };
+  const label = { waiting: "Начать игру", question: "Показать разбор раунда", review: room?.position+1===room?.total?"Завершить игру":"Следующий вопрос" };
   return <div className="stats-card max-w-3xl space-y-3 rounded-xl p-4">
-    <p className="font-semibold">Код · <strong className="font-mono">{code}</strong></p>
+    <Invite code={code} room={room}/>
     {error && <p role="alert">Викторина недоступна. Проверь код и участие в группе.</p>}
     {!room && !error && <p role="status">Загрузка…</p>}
     {room && <>
       <h2 className="text-xl font-bold">{room.title}</h2>
       {room.teams && <Scoreboard room={room} />}
-      {room.phase === "waiting" && <p role="status">Ждём начала у ведущего.</p>}
+      {room.phase === "waiting" && <p role="status">{room.host?"Нажми «Начать игру», когда все будут готовы.":"Ты в комнате. Ждём первого вопроса."}</p>}
       {room.phase === "done" && <p role="status">{room.host ? "Викторина завершена." : "Твой результат · " + room.score + " / " + room.total}</p>}
       {room.question && <>
         <p className="whitespace-pre-line break-words">{room.position + 1} / {room.total} · {room.question.prompt}</p>

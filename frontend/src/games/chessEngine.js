@@ -95,3 +95,94 @@ export function chooseBotMove(fen, level) {
 
   return { from: best.from, to: best.to, promotion: best.promotion };
 }
+
+function bestAtDepth(game, moves, depth, deadline) {
+  let best = null;
+  let score = -Infinity;
+  for (const move of moves) {
+    const candidate = scoreMove(game, move, depth - 1, score, Infinity, deadline);
+    if (candidate > score) {
+      best = move;
+      score = candidate;
+    }
+  }
+  return { move: best, score };
+}
+
+function opponentReply(game, move, depth) {
+  game.move(move);
+  try {
+    if (game.isGameOver()) return null;
+    const moves = orderedMoves(game);
+    const mate = moves.find((reply) => reply.san.endsWith("#"));
+    if (mate) return mate;
+    const deadline = performance.now() + 130;
+    for (let next = Math.min(depth - 1, 2); next >= 1; next--) {
+      try {
+        return bestAtDepth(game, moves, next, deadline).move;
+      } catch (error) {
+        if (error !== TIME_LIMIT) throw error;
+      }
+    }
+    return null;
+  } finally {
+    game.undo();
+  }
+}
+
+function mateInOneAfter(game, move) {
+  game.move(move);
+  try {
+    return game.moves({ verbose: true }).find((reply) => reply.san.endsWith("#"));
+  } finally {
+    game.undo();
+  }
+}
+
+export function analyzePosition(game, played = null, budget = 800, recordedReply = null) {
+  if (game.isGameOver()) return null;
+  const moves = orderedMoves(game);
+  const actual = played ? moves.find((move) => move.san === played) : null;
+
+  // A played mate in one can be verified directly even if the timed search runs out.
+  if (actual && recordedReply?.endsWith("#")) {
+    const actualReply = mateInOneAfter(game, actual);
+    if (actualReply) {
+      const safer = moves.find((move) => move !== actual && !mateInOneAfter(game, move));
+      if (!safer) return null;
+      return { move: safer, actual, actualReply, allowedMate: true, avoidsImmediateMate: true };
+    }
+  }
+
+  const deadline = performance.now() + budget;
+  let result = null;
+  for (let depth = 1; depth <= 3; depth++) {
+    try {
+      const best = bestAtDepth(game, moves, depth, deadline);
+      const actualScore = actual && (actual === best.move
+        ? best.score : scoreMove(game, actual, depth - 1, -Infinity, Infinity, deadline));
+      result = { ...best, depth, actual, actualScore };
+      if (!actual && best.score >= 100000) break;
+    } catch (error) {
+      if (error !== TIME_LIMIT) throw error;
+      break;
+    }
+  }
+  if (!result) return null;
+
+  if (!played) {
+    return { ...result, reply: opponentReply(game, result.move, result.depth) };
+  }
+  if (!actual) return null;
+
+  const difference = result.score - result.actualScore;
+  const missedMate = result.score >= 100000 && result.actualScore < 100000;
+  const allowedMate = result.actualScore <= -100000 && result.score > -100000;
+  if (!missedMate && !allowedMate && (result.depth < 2 || difference < 95 ||
+      result.score >= 100000 || result.actualScore <= -100000)) return null;
+
+  return { ...result, difference, missedMate, allowedMate,
+    actualReply: opponentReply(game, actual, result.depth),
+    reply: opponentReply(game, result.move, result.depth) };
+}
+

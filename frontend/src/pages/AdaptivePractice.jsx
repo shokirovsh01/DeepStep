@@ -1,7 +1,9 @@
+import Lumi from "./Lumi";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Dropdown from "../components/Dropdown";
 import PageIntro from "../components/PageIntro";
+import {useStars} from "./useStars";
 import { useAuth } from "../context/useAuth";
 import { correctAnswer, formatNumber, numberInput } from "./workshopMath";
 
@@ -73,7 +75,17 @@ export default function AdaptivePractice() {
   </section>;
 }
 
+const coaching = {
+  linear:"Подставь свой ответ вместо x. Получаются одинаковые числа по обе стороны знака равенства?",
+  fraction:"Проверь общий знаменатель и знак действия. Знаменатели складывать не нужно.",
+  motion:"Проверь единицы времени. Если скорость нужна в км/ч, вырази время в часах.",
+  circuit:"Выпиши известные величины и вырази неизвестную из закона Ома.",
+  amount:"Проверь, где масса, а где молярная масса. Какие единицы должны остаться?",
+  "mass-fraction":"Проверь, какая масса относится ко всему раствору, а какая к веществу.",
+};
+
 function AdaptiveRound({ skill, username }) {
+  useStars(username);
   const key = "deepstep-adaptive:" + (username || "guest") + ":" + skill[0];
   const [progress, setProgress] = useState(() => {
     try {
@@ -89,7 +101,8 @@ function AdaptiveRound({ skill, username }) {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(progress)); } catch { /* Progress stays in this session. */ }
+    try { localStorage.setItem(key, JSON.stringify(progress));
+      if(progress.total>=4&&progress.correct/progress.total>=.75)window.dispatchEvent(new Event("lesson-finished")); } catch { /* Progress stays in this session. */ }
   }, [progress, key]);
 
   function check(event) {
@@ -106,6 +119,13 @@ function AdaptiveRound({ skill, username }) {
   return <article className="stats-card max-w-3xl space-y-3 rounded-xl p-4">
     <p>{names[displayLevel]} · решено {progress.correct} из {progress.total}</p>
     <h2 className="text-xl font-bold">{item[0]}</h2>
+    <Lumi task={item[0]} context={skill[1]+" · верно "+progress.correct+" из "+progress.total+" · "+(result?(result.correct?"верно":"ошибка"):"новая задача")}
+      mood={result?.correct?"win":result||hint?"think":"idle"}
+      message={result?.correct?(result.level>displayLevel?"Два верных ответа подряд! Следующая задача сложнее.":progress.streak===1&&displayLevel<2?"Верно! Ещё один точный ответ — и поднимемся на уровень выше.":"Верно! У тебя уже "+progress.correct+" правильных решений.")
+        :result?(result.level<displayLevel?"Сделаем шаг назад и закрепим основу. ":"")+coaching[skill[0]]
+        :hint?"Запиши ответ числом или дробью, например 3/4."
+        :progress.total?"Твоя точность по этому навыку — "+Math.round(100*progress.correct/progress.total)+"%. "+(progress.streak&&displayLevel<2?"Ещё один верный ответ повысит уровень.":"Сначала попробуй решить самостоятельно.")
+        :"Я Луми. Начни с первой задачи, а я помогу разобраться в решении."}/>
     <form className="flex flex-wrap gap-2" onSubmit={check}>
       <input className="w-36 rounded-lg border border-slate-400 px-3 py-2" value={answer} maxLength={40} required
         readOnly={Boolean(result)} inputMode="text" aria-label="Ответ" onChange={(event) => setAnswer(event.target.value)} />
@@ -122,3 +142,5 @@ function AdaptiveRound({ skill, username }) {
     </div>}
   </article>;
 }
+
+

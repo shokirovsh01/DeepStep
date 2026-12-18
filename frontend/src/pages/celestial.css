@@ -1,0 +1,64 @@
+.sky-pause{display:none}
+.galaxy-map .galaxy-planet-body::before,.helm section button:before,.pilot-world:before{
+ content:"";position:absolute;inset:0;border-radius:50%;background:url("./clouds.svg") center/200% 100%;mix-blend-mode:soft-light;pointer-events:none
+}
+.galaxy-map .galaxy-planet-body::before{inset:0;clip-path:circle(49.9%);background-position:0 0;background-size:200% 100%;opacity:.36;mix-blend-mode:soft-light}
+.galaxy-map .galaxy-planet-body:after{opacity:.55}
+.galaxy-map .galaxy-planet-body{rotate:-18deg;clip-path:circle(50%);isolation:isolate;overflow:hidden}
+.galaxy-map .galaxy-planet svg{position:relative;z-index:1;filter:drop-shadow(0 1px 3px #0c0c30)}
+.galaxy-map .galaxy-core{filter:drop-shadow(0 0 16px #ffe3ad)}
+@keyframes dsWind{to{background-position:200% 0}}
+@keyframes dsAxial{to{transform:rotate(360deg)}}
+@keyframes dsCircuit{to{offset-distance:100%}}
+@keyframes dsPulse{50%{scale:1.15;opacity:.78}}
+@media(prefers-reduced-motion:no-preference){
+ .galaxy-map .galaxy-planet-body:before{animation:dsWind 9s linear infinite;animation-delay:var(--phase)}
+ .galaxy-map .galaxy-planet-body:after{animation:dsAxial 21s linear infinite}
+ .galaxy-map .galaxy-core{animation:dsPulse 4s ease-in-out infinite}
+ .orbit-intro-art i:after{content:"";position:absolute;inset:0 auto auto 0;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 30% 20%,white,var(--orbit-tone) 32%,#201738 76%);box-shadow:0 0 14px var(--orbit-tone);offset-path:ellipse(50% 50% at center);animation:dsCircuit 22s linear infinite}
+ .orbit-intro-art i:nth-child(2):after{animation-duration:16s;animation-delay:-7s;width:27px;height:27px}
+ .orbit-intro-art i:nth-child(3):after{animation-duration:10s;animation-delay:-3s}
+ .helm section button:before,.pilot-world:before{animation:dsAxial 28s linear infinite}
+}
+@supports(offset-path:ellipse(38% 36% at center)){
+ @media(min-width:340px) and (prefers-reduced-motion:no-preference){
+ .galaxy-map{container-type:inline-size;min-height:max(390px,50svh)}
+ .galaxy-map .galaxy-node-name{white-space:normal;max-width:22cqw;overflow-wrap:anywhere;text-align:center}
+ .galaxy-map .galaxy-node-button{--display-size:min(12cqw,var(--planet-size))}
+ .galaxy-map .galaxy-orbits{transform:none}
+ .galaxy-map .galaxy-core,.galaxy-map .galaxy-admin-star{left:50%}
+ .galaxy-map .galaxy-orbits i:nth-child(n){left:50%;width:70%;height:76%}
+ .galaxy-map .galaxy-orbits i:nth-child(2){width:64%;height:68%}
+ .galaxy-map .galaxy-orbits i:nth-child(3){width:48%;height:42%}
+ .deepstep-galaxy .galaxy-map .galaxy-node{
+  left:0;top:0;translate:none;offset-path:ellipse(35% 38% at center);offset-rotate:0deg;offset-anchor:50% calc(50% - 19px);
+  animation:dsCircuit 54s linear var(--phase) infinite both!important
+ }
+ .galaxy-map .galaxy-node:nth-of-type(even){offset-path:ellipse(32% 34% at center)}
+ .sky-pause{display:grid;place-items:center;position:absolute;right:0;top:0;width:42px;height:42px;border:1px solid #c8baff54;border-radius:50%;background:#0c102788;color:white;z-index:4}
+ .deepstep-galaxy .galaxy-map:is([data-paused=true],:has(.galaxy-node:focus-within),:has(.galaxy-node:hover)) .galaxy-node{animation-play-state:paused!important}
+ .galaxy-map:has(.sky-pause:focus):not([data-paused=true]) .galaxy-node{animation-play-state:running!important}
+ .galaxy-map[data-paused=true] .galaxy-planet-body:before,.galaxy-map[data-paused=true] .galaxy-planet-body:after,.galaxy-map[data-paused=true] .galaxy-core{animation-play-state:paused}
+ @container(max-width:580px){
+  .galaxy-map .galaxy-node-button{--display-size:min(12cqw,var(--planet-size));gap:4px}
+  .galaxy-map .galaxy-node-name{font-size:clamp(10px,2.8cqw,14px);max-width:23cqw;white-space:normal;line-height:1.1;text-align:center;padding:4px}
+  .deepstep-galaxy .galaxy-map .galaxy-node{offset-anchor:50% calc(50% - 13px)}
+ }
+ }
+}
+
+
+
+@media(min-width:340px) and (max-width:680px) and (prefers-reduced-motion:no-preference){
+ .deepstep-galaxy .galaxy-map{min-height:440px}
+ .deepstep-galaxy .galaxy-map .galaxy-node:nth-child(n){offset-path:ellipse(30% 37% at center)}
+ .deepstep-galaxy .galaxy-map .galaxy-node:nth-of-type(even){offset-path:ellipse(30% 37% at center)}
+ .galaxy-map .galaxy-orbits i:first-child{width:60%;height:74%}
+ .galaxy-map .galaxy-orbits i:nth-child(2){width:52%;height:62%}
+ .deepstep-galaxy .galaxy-map .galaxy-node-name{max-width:88px;font-size:11px;overflow-wrap:normal;white-space:normal;line-height:1.15;text-wrap:balance}
+ .deepstep-galaxy .galaxy-map .galaxy-node-button{--display-size:44px}
+}
+
+
+
+

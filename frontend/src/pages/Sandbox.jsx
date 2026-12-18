@@ -1,9 +1,19 @@
+import {useFiles} from "./useFiles";
+import {FileDock} from "./FileDock";
+import Versions from "./Versions.jsx";
+import {useVersions} from "./useVersions";
+import QuickDocs from "./QuickDocs";
+import CodeInput from "./CodeInput";
+import {PairStudio} from "../components/PairStudio";
+import Studio from "./Studio";
+import SqlSandbox from "./SqlSandbox";
 import { useState } from "react";
+import LearningIcon from "../components/LearningIcon";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
-import PageIntro from "../components/PageIntro";
+
 import { runBrowserWorker } from "../sandbox/browserWorker";
 import javascriptWorker from "../sandbox/javascriptWorker.js?raw";
 
@@ -15,18 +25,40 @@ const languages = [
   { id: "go", name: "Go", sample: 'package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from Go!")\n}' },
 ];
 
-export default function Sandbox() {
+export default function Sandbox(){
+  const {user,loading}=useAuth();
+  if(loading)return <p role="status">Открываю песочницу…</p>;
+  return <Workspace key={user?"user:"+user.username:"guest"}/>;
+}
+
+function Workspace() {
   const { user, loading } = useAuth();
   const { lang, t } = useI18n();
+  const [mode,setMode]=useState(()=>location.hash==="#web"?"web":"code");
+  const sql=mode==="sql";
   const [language, setLanguage] = useState(languages[0]);
-  const [code, setCode] = useState(language.sample);
+  const account = "ds-files:v1:" + (user ? "user:"+user.username : "guest") + ":";
+  const work = {
+    python:useFiles(account+"python",languages[0]),
+    javascript:useFiles(account+"javascript",languages[1]),
+    cpp:useFiles(account+"cpp",languages[2]),
+    rust:useFiles(account+"rust",languages[3]),
+    go:useFiles(account+"go",languages[4]),
+  }[language.id];
+  const history=useVersions(account+language.id);
+  const code=work.file.code;
+  function setCode(value){
+    work.update({...work.state,files:work.state.files.map(f=>f===work.file?{...f,code:value}:f)});
+  }
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [running, setRunning] = useState(false);
 
   function chooseLanguage(next) {
+    setMode("code");
+    if(mode!=="code" && language.id===next.id)return;
     setLanguage(next);
-    setCode(next.sample);
+
     setResult(null);
     setError("");
   }
@@ -38,14 +70,17 @@ export default function Sandbox() {
   }
 
   async function run() {
+    let outcome;
+    function display(value){outcome=value;setResult(value)}
     setRunning(true);
     setResult(null);
     setError("");
     try {
-      const body = { language: language.id, code, locale: lang };
+      const project = work.state.files.length > 1 && ["python","javascript"].includes(language.id);
+      const body = { language: language.id, code, locale: lang, browser_project:project };
       const checked = await api("/sandbox/run/", { method: "POST", body });
-      if (checked.mode !== "local" || checked.status !== "syntax_ok" || !["python", "javascript"].includes(language.id)) {
-        setResult(checked);
+      if (checked.mode !== "local" || checked.status !== (project ? "project_ready" : "syntax_ok") || !["python", "javascript"].includes(language.id)) {
+        display(checked);
         return;
       }
 
@@ -53,17 +88,23 @@ export default function Sandbox() {
       try {
         if (language.id === "python") {
           const { runBrowserPython } = await import("../sandbox/pythonBrowser");
-          execution = await runBrowserPython(code);
+          execution = await runBrowserPython(code,work.state.files,work.file.name);
         } else {
-          execution = await runBrowserWorker("JavaScript runtime", javascriptWorker, { code });
+          let graph;
+          if(project){
+            const {moduleGraph}=await import("../sandbox/moduleGraph");
+            try { graph=await moduleGraph(work.state.files,work.file.name); }
+            catch(err){display({mode:"browser",status:"error",stderr:err.message,stdout:"",localHint:true,hint:"Проверь путь, имя файла и цепочку импортов."});return}
+          }
+          execution = await runBrowserWorker("JavaScript runtime", javascriptWorker, { code,graph });
         }
       } catch {
-        setError(t("sandbox.browserUnavailable"));
+        outcome={status:"unavailable",stderr:t("sandbox.browserUnavailable")};setError(outcome.stderr);
         return;
       }
 
-      setResult(execution);
-      if (execution.status === "error" && execution.stderr) {
+      display(execution);
+      if (!project && execution.status === "error" && execution.stderr) {
         try {
           const feedback = await api("/sandbox/run/", {
             method: "POST",
@@ -75,11 +116,14 @@ export default function Sandbox() {
         }
       }
     } catch (err) {
+      outcome={status:"error",stderr:err.message};
       setError(
         err.data?.code === "sandbox_unavailable" ? t("sandbox.unavailable") : err.message
       );
     } finally {
       setRunning(false);
+      if(outcome)history.record(work.state.files,work.file.name,t("sandbox."+outcome.status),
+        [outcome.stdout,outcome.stderr].filter(Boolean).join("\n"));
     }
   }
 
@@ -87,41 +131,70 @@ export default function Sandbox() {
   const showDiagnostics = result?.stderr || result?.status === "timeout";
   const showHint = status === "error" || status === "timeout";
   const localResult = status === "syntax_ok" || status === "execution_disabled";
-  const hasLocalHint = !result?.hint && result?.diagnostic === "undefined_name";
+  const hasLocalHint = result?.localHint || !result?.hint && result?.diagnostic === "undefined_name";
 
   return (
-    <section className="mx-auto max-w-6xl space-y-6">
-      <PageIntro title={t("sandbox.title")} description={t("sandbox.description")} tone="blue" mark={"</>"} />
-
+    <div className="mx-auto max-w-6xl ds-studio">
+      <header className="ds-heading">
+        <LearningIcon name="web"/>
+        <div><small>{t("sandbox.title")}</small><h1>DeepStep Studio</h1>
+        <p>{mode==="code"?work.file.name:sql?"SQL":"HTML / CSS / JS"}</p></div>
+        {mode==="code"&&user&&<button type="button" className="gradient-btn" onClick={run} disabled={running||loading||!code.trim()}>▶ {t(running?"sandbox.running":"sandbox.run")}</button>}
+      </header>
+      {user&&<><div className="tool-entry"><Link to="/career#interview"><LearningIcon name="learningPath" bare/>Техническое собеседование<LearningIcon name="arrow" bare/></Link></div><PairStudio username={user.username}/></>}
       <div className="choice-pills" aria-label={t("sandbox.language")}>
         {languages.map((option) => (
           <button
             key={option.id}
             onClick={() => chooseLanguage(option)}
             disabled={running}
-            aria-pressed={option.id === language.id}
-            className="choice-pill"
+            aria-pressed={mode==="code" && option.id === language.id}
+            className="choice-pill lang-entry"
           >
-            {option.name}
+            <LearningIcon name={({Python:"python",JavaScript:"javascript","C++":"geometry",Rust:"workshop",Go:"logic"})[option.name]||"web"} bare/>{option.name}
           </button>
         ))}
+        <button className="choice-pill lang-entry" disabled={running} aria-pressed={sql} onClick={()=>setMode("sql")}><LearningIcon name="database" bare/>SQL</button>
+        <button className="choice-pill lang-entry" disabled={running||loading} aria-pressed={mode==="web"} onClick={()=>setMode("web")}><LearningIcon name="web" bare/>HTML / CSS / JS</button>
       </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div hidden={!sql}><SqlSandbox key={user?.username} visible={sql}/></div>
+      {mode==="web"&&!loading&&<Studio key={user?.username} storage={"ds-studio:"+(user?.username||":guest")}/>}
+      <div hidden={mode!=="code"}>
+      <Versions key={language.id} history={history} files={work.state.files} active={work.file.name}
+        busy={running} lang={language.id} visible={mode==="code"} limit={16000}
+        replace={value=>{setCode(value);setResult(null);setError("")}}
+        restore={({files,active})=>{work.update({files,active,tabs:[active]});setResult(null);setError("")}}/>
+      <details className="ds-dock"><summary>Файлы · {work.file.name}</summary>
+      <FileDock {...work} lang={language.id} running={running} change={next=>{
+        if(next.active!==work.state.active){setResult(null);setError("")}
+        work.update(next);
+      }}/>
+      </details>
+      <div className="grid gap-5 lg:grid-cols-2 ds-editors">
         <div className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 text-slate-100">
           <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
             <label htmlFor="sandbox-code" className="text-sm font-semibold">
               {t("sandbox.editor")} · {language.name}
             </label>
             <button
-              onClick={() => chooseLanguage(language)}
+              onClick={() => {
+                if(code===language.sample || confirm("Заменить содержимое «"+work.file.name+"» примером?")){
+                  setCode(language.sample);setError("");setResult(null);
+                }
+              }}
               disabled={running}
               className="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-slate-800"
             >
               {t("sandbox.reset")}
             </button>
           </div>
-          <textarea
+          {user && <div className="tool-entry editor-link"><Link to="/career" state={{source:code,language:language.name,owner:user.username}}><LearningIcon name="assistant" bare/>Проверка кода с Луми<LearningIcon name="arrow" bare/></Link></div>}
+          <CodeInput key={language.id+":"+work.file.name} lang={language.id}
+            onKeyDown={e=>{
+              if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!running&&user&&code.trim()){
+                e.preventDefault();run();
+              }
+            }}
             id="sandbox-code"
             value={code}
             onChange={editCode}
@@ -189,6 +262,12 @@ export default function Sandbox() {
           </div>
         </div>
       </div>
-    </section>
+      </div>
+      <QuickDocs key={mode==="code"?language.id:mode} lang={mode==="code"?language.id:mode} storage={"ds-snippets:"+account+(mode==="code"?language.id:mode)}/>
+      <small>Подсказки · Ctrl + Пробел · ↑ ↓ выбор · Enter или Tab вставить · Esc закрыть · Ctrl + Enter запуск</small>
+      <details><summary>{t("sandbox.language")}</summary><p>{t("sandbox.description")}</p></details>
+
+      <div className="tool-entry"><Link to="/dev-lab"><LearningIcon name="javascript" bare/>{t("nav.devLab")}<LearningIcon name="arrow" bare/></Link><Link to="/pro-lab"><LearningIcon name="javascript" bare/>Программирование PRO<LearningIcon name="arrow" bare/></Link></div>
+    </div>
   );
 }

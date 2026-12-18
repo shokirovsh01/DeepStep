@@ -1,3 +1,5 @@
+import Winter from "../components/Winter";
+import SpaceRadio from "../components/SpaceRadio";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { api, mediaUrl } from "../api/client";
@@ -6,11 +8,15 @@ import { useI18n } from "../context/useI18n";
 import { LANGUAGES } from "../i18n/messages";
 import Dropdown from "./Dropdown";
 import QuickNavigation from "./QuickNavigation";
+import OrbitTrail from "./OrbitTrail";
+import NotificationBell from "./NotificationBell";
+import LearningIcon from "./LearningIcon";
+import { galaxyCopy } from "../pages/galaxyData";
 
 const navigation = [
   { label: "shell.learning", links: ["home", "challenges", "study-tools", "language-lab", "my-work", "study-journal", "review-cards", "assistant", "sandbox"] },
   { label: "shell.workspace", links: ["statistics", "learning-goal", "bookmarks", "achievements", "title-cases", "notes", "notifications"] },
-  { label: "shell.community", links: ["groups", "leaderboard", "feed", "games", "news", "about"] },
+  { label: "shell.community", links: ["groups", "leaderboard", "feed", "games", "news", "about", "support"] },
   { label: "shell.management", links: ["admin-statistics"] },
 ];
 
@@ -39,6 +45,7 @@ const icons = {
   statistics: "M4 19h16M6 15V9m6 6V5m6 10v-4",
   "admin-statistics": "M3 4h18v12H3zM7 19h10M7 12V9m5 3V7m5 5v-2",
   profile: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm-4 7a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z",
+  support: "M4 5h16v12H9l-5 4V5Zm4 6h8m-8 3h5",
   about: "M12 16v-4m0-4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "m6 6 12 12M6 18 18 6",
@@ -67,6 +74,7 @@ function Brand({ onClick }) {
 }
 
 function MenuContents({ user, t, onNavigate, onLogout }) {
+  const { lang } = useI18n();
   const { pathname } = useLocation();
   return (
     <>
@@ -78,9 +86,9 @@ function MenuContents({ user, t, onNavigate, onLogout }) {
           <div className="site-nav-group" key={group.label}>
             <p className="site-nav-label">{t(group.label)}</p>
             {group.links.map((id) => (
-              <NavLink key={id} to={id === "home" ? "/" : "/" + id} end={id === "home"} className={({ isActive }) => "site-link" + (isActive || (id === "title-cases" && pathname === "/badge-cases") ? " active" : "")} onClick={onNavigate}>
+              <NavLink key={id} to={id === "home" ? "/dashboard" : "/" + id} end={id === "home"} className={({ isActive }) => "site-link" + (isActive || (id === "title-cases" && pathname === "/badge-cases") ? " active" : "")} onClick={onNavigate}>
                 <Icon name={id} />
-                <span>{t("nav." + id)}</span>
+                <span>{id === "home" ? galaxyCopy(lang).dashboard : t("nav." + id)}</span>
               </NavLink>
             ))}
           </div>
@@ -118,7 +126,8 @@ export default function Layout() {
   const drawer = useRef(null);
   const pathSection = pathname.split("/")[1] || "home";
   const section = pathSection === "badge-cases" ? "title-cases" : pathSection;
-  const activeLabel = icons[section] || section === "login" ? t("nav." + section) : "";
+  const activeLabel = section === "dashboard" ? galaxyCopy(lang).dashboard
+    : icons[section] || section === "login" ? t("nav." + section) : "";
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -160,7 +169,10 @@ export default function Layout() {
     <div className="site-shell">
       <a href="#main-content" className="site-skip">{t("shell.skip")}</a>
       <aside className="site-sidebar">
-        <div className="site-sidebar-brand"><Brand /></div>
+        <div className="site-sidebar-brand">
+          <Brand />
+          <Link to="/galaxy" className="site-galaxy-link"><LearningIcon name="astronomy" bare />{galaxyCopy(lang).back}</Link>
+        </div>
         <MenuContents user={user} t={t} onLogout={handleLogout} />
       </aside>
       <dialog
@@ -193,6 +205,7 @@ export default function Layout() {
           </nav>
           <QuickNavigation />
           <div className="site-tools">
+            <><SpaceRadio className="site-tool" /><NotificationBell className="site-tool" /></>
             <Dropdown
               label={t("shell.language")}
               value={lang}
@@ -203,15 +216,17 @@ export default function Layout() {
               icon={<Icon name="globe" />}
               showMenuTitle
             />
-            <button type="button" className="site-tool" title={themeLabel} aria-label={themeLabel} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+            <Winter className="site-tool"/><button type="button" className="site-tool" title={themeLabel} aria-label={themeLabel} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
               <Icon name={theme === "dark" ? "sun" : "moon"} />
             </button>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="site-main">
+        <main data-area={pathname.split("/")[1]} id="main-content" tabIndex={-1} className="site-main">
+          <OrbitTrail pathname={pathname} />
           <div key={pathname} className="route-enter"><Outlet /></div>
         </main>
       </div>
     </div>
   );
 }
+

@@ -1,0 +1,24 @@
+.skill-sky{display:grid;grid-template-columns:1.55fr 1fr;overflow:hidden;border-radius:24px;border:1px solid #454969;background:#101329;color:#f8f8ff}
+.skill-atlas{background:linear-gradient(#060c24b0,#07091e55,#090e25de),url(../assets/deepstep-nebula.webp) center/cover;display:flex;flex-direction:column;min-width:0}
+.skill-atlas header,.skill-atlas footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:18px 22px;font-size:.88rem;color:#e6eafd}
+.skill-atlas strong{font-size:1.15rem;color:var(--beam)}
+.skill-stars{position:relative;min-height:256px;flex:1}
+.skill-stars svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.skill-stars line{stroke:#dce1ff99;stroke-width:1.5;stroke-dasharray:5 6}
+.skill-stars line[data-ready=true]{stroke:var(--beam);stroke-dasharray:none}
+.skill-stars button{position:absolute;transform:translate(-50%,-50%);height:48px;width:48px;display:grid;place-items:center;background:#10162f;border:1px solid #919bca;border-radius:50%;color:white;padding:0}
+.skill-stars button span{font-size:32px;line-height:1;transition:transform .25s}
+.skill-stars button:hover span{transform:scale(1.18)}
+.skill-stars button b{position:absolute;top:calc(100% + 8px);padding:3px 6px;font-size:clamp(11px,2.9vw,14px);background:#06091de0;color:white;white-space:nowrap;border-radius:6px}
+.skill-stars button[data-done=true]{background:var(--beam);color:#131a38;box-shadow:0 0 28px var(--beam)}
+.skill-stars button[aria-pressed=true]{outline:1px solid var(--beam);outline-offset:5px}
+.skill-stars button:focus-visible{outline:3px solid white;outline-offset:4px}
+.skill-detail{display:flex;flex-direction:column;gap:12px;padding:clamp(18px,3vw,32px);justify-content:center;min-width:0}
+.skill-detail small,.skill-detail button{color:var(--beam)}
+.skill-detail button{text-decoration:underline}
+.skill-detail h2{font-size:1.35rem;line-height:1.2;color:white;font-weight:750;overflow-wrap:anywhere}
+.skill-detail p{color:#d1d7eb;font-size:.93rem}
+.skill-detail a{display:block;padding:12px;border-radius:13px;background:var(--beam);color:#0c1531;text-align:center;font-weight:700}
+.skill-detail a+a{background:#222944;color:#fff}
+@media(max-width:900px){.skill-sky{grid-template-columns:1fr}.skill-atlas header,.skill-atlas footer{padding:14px}.skill-stars{min-height:225px}}
+@media(prefers-reduced-motion:reduce){.skill-stars button span{transition:none}}

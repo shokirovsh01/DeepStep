@@ -90,6 +90,8 @@ class ConversationMessageView(GenericAPIView):
 
     @extend_schema(responses=TurnSerializer)
     def post(self, request, pk):
+        from apps.accounts.operations import require_available
+        require_available("assistant")
         thread = owner_thread(request, pk)
         form = self.get_serializer(data=request.data)
         form.is_valid(raise_exception=True)

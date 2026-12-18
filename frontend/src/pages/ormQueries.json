@@ -1,0 +1,14 @@
+{
+  "gte:-score": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" >= ? ORDER BY 3 DESC, \"students\".\"id\" ASC",
+  "gte:score": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" >= ? ORDER BY 3 ASC, \"students\".\"id\" ASC",
+  "gte:name": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" >= ? ORDER BY 1 ASC, \"students\".\"id\" ASC",
+  "gte:team": "SELECT \"students\".\"team\" AS \"team\", COUNT(\"students\".\"id\") AS \"total\" FROM \"students\" WHERE \"students\".\"score\" >= ? GROUP BY 1 ORDER BY 1 ASC",
+  "lte:-score": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" <= ? ORDER BY 3 DESC, \"students\".\"id\" ASC",
+  "lte:score": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" <= ? ORDER BY 3 ASC, \"students\".\"id\" ASC",
+  "lte:name": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" <= ? ORDER BY 1 ASC, \"students\".\"id\" ASC",
+  "lte:team": "SELECT \"students\".\"team\" AS \"team\", COUNT(\"students\".\"id\") AS \"total\" FROM \"students\" WHERE \"students\".\"score\" <= ? GROUP BY 1 ORDER BY 1 ASC",
+  "exact:-score": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" = ? ORDER BY 3 DESC, \"students\".\"id\" ASC",
+  "exact:score": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" = ? ORDER BY 3 ASC, \"students\".\"id\" ASC",
+  "exact:name": "SELECT \"students\".\"name\" AS \"name\", \"students\".\"team\" AS \"team\", \"students\".\"score\" AS \"score\" FROM \"students\" WHERE \"students\".\"score\" = ? ORDER BY 1 ASC, \"students\".\"id\" ASC",
+  "exact:team": "SELECT \"students\".\"team\" AS \"team\", COUNT(\"students\".\"id\") AS \"total\" FROM \"students\" WHERE \"students\".\"score\" = ? GROUP BY 1 ORDER BY 1 ASC"
+}

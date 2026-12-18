@@ -1,11 +1,12 @@
-from datetime import timedelta
+from datetime import timedelta, timezone as fixed_zone
 
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
@@ -16,6 +17,7 @@ from apps.tasks.models import LearningReward, QuizAttempt
 from .achievements import unlock_study_achievements
 from .badges import badge_info
 from .models import User, UserProfile
+from .presence import presence_data
 from .serializers import TitleSerializer
 from .titles import ACHIEVEMENTS, title_info
 
@@ -46,12 +48,27 @@ def personal_statistics(user, *, synchronize_achievements=False):
     ).values_list("category__slug", "xp"):
         subject_row(subjects, slug)["xp"] = xp
 
+    now = timezone.now().astimezone(fixed_zone(timedelta(hours=5)))
+    first = now.date() - timedelta(days=13)
+    days = [{"date": first + timedelta(days=i), "correct": 0, "questions": 0, "runs": 0} for i in range(14)]
+    breakdown = {}
     quiz_total = quiz_correct = quiz_runs = 0
     recent = []
     quizzes = QuizAttempt.objects.filter(user=user).order_by("-created_at", "-pk")
     for pk, slug, date, feedback in quizzes.values_list("pk", "category__slug", "created_at", "feedback").iterator():
         correct = sum(bool(item["is_correct"]) for item in feedback)
         total = len(feedback)
+        if total and date <= now and date >= now - timedelta(days=14):
+            index = (date.astimezone(now.tzinfo).date() - first).days
+            if index >= 0:
+                day = days[index]
+                day["correct"] += correct
+                day["questions"] += total
+                day["runs"] += 1
+                if index >= 7:
+                    row = breakdown.setdefault(slug, {"slug": slug, "questions": 0, "correct": 0})
+                    row["questions"] += total
+                    row["correct"] += correct
         quiz_total += total
         quiz_correct += correct
         quiz_runs += 1
@@ -105,10 +122,12 @@ def personal_statistics(user, *, synchronize_achievements=False):
         "subjects": sorted(subjects.values(), key=lambda item: (-item["xp"], item["slug"])),
         "titles": titles,
         "results": results,
+        "weekly": {"days": days, "subjects": list(breakdown.values())},
     }
 
 
 class PersonalStatisticsSerializer(serializers.Serializer):
+    weekly = serializers.DictField()
     member = serializers.DictField()
     totals = serializers.DictField(child=serializers.IntegerField())
     subjects = serializers.ListField(child=serializers.DictField())
@@ -129,6 +148,7 @@ class PeriodSerializer(serializers.Serializer):
 
 
 class SiteStatisticsSerializer(serializers.Serializer):
+    activity = serializers.ListField(child=serializers.DictField())
     totals = serializers.DictField(child=serializers.IntegerField())
     subjects = serializers.ListField(child=serializers.DictField())
 
@@ -169,7 +189,21 @@ class SiteStatisticsView(GenericAPIView):
         for slug, count in reviews.order_by().values("subject").annotate(count=Count("pk")).values_list("subject", "count"):
             subjects[slug] = subjects.get(slug, 0) + count
         names = dict(SkillCategory.objects.filter(slug__in=subjects).values_list("slug", "name"))
+        from apps.tasks.models import LiveQuiz, PracticeAttempt
+        live = LiveQuiz.objects.all()
+        completed = PracticeAttempt.objects.filter(finished_at__isnull=False)
+        if start is not None:
+            live = live.filter(created_at__gte=start)
+            completed = completed.filter(finished_at__gte=start)
+        activity = []
+        for key, rows, field in [
+            ("quiz", quizzes, "user_id"), ("reviews", reviews, "user_id"),
+            ("training", trainings, "user_id"), ("written", written, "submission__branch__user_id"),
+            ("live", live, "group__owner_id"), ("practice", completed, "user_id"),
+        ]:
+            activity.append(dict(key=key, **rows.aggregate(events=Count("pk"), people=Count(field, distinct=True))))
         return Response({
+            "activity": sorted(activity, key=lambda row: (-row["people"], -row["events"])),
             "totals": {
                 "users": User.objects.count(), "registrations": registrations.count(), "active": active.count(),
                 "quiz_runs": quizzes.count(), "study_reviews": reviews.count(), "written_reviews": written.count(),
@@ -203,6 +237,36 @@ class StatisticsUserSearchView(GenericAPIView):
         query = form.validated_data["q"]
         matches = User.objects.filter(username__icontains=query).order_by("username")[:20] if query else User.objects.none()
         return Response(self.get_serializer(matches, many=True).data)
+
+
+class StatisticsDirectoryUserSerializer(StatisticsUserSerializer):
+    online = serializers.SerializerMethodField()
+    last_seen_at = serializers.SerializerMethodField()
+
+    def get_online(self, user) -> bool:
+        return presence_data(user, timezone.now())["online"]
+
+    def get_last_seen_at(self, user) -> str | None:
+        return serializers.DateTimeField().to_representation(user.last_seen_at or user.last_login)
+
+    class Meta(StatisticsUserSerializer.Meta):
+        fields = ("id", "username", "online", "last_seen_at")
+
+
+class StatisticsUserDirectoryPagination(PageNumberPagination):
+    page_size = 25
+
+
+class StatisticsUserDirectoryView(ListAPIView):
+    serializer_class = StatisticsDirectoryUserSerializer
+    permission_classes = [IsAdminUser]
+    pagination_class = StatisticsUserDirectoryPagination
+    queryset = User.objects.only("id", "username", "is_active", "last_seen_at", "last_login").order_by("username", "pk")
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class StatisticsUserDetailView(GenericAPIView):

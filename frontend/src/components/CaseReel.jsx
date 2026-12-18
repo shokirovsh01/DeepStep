@@ -1,3 +1,4 @@
+import {reducedMotionQuery} from "../motion";
 import { useEffect, useMemo, useRef } from "react";
 import { TitleBadge } from "./MemberBadge";
 import { useI18n } from "../context/useI18n";
@@ -23,7 +24,7 @@ export function CaseReel({ available, roll, onReveal }) {
     if (!track || !items.length) return;
     const width = items.length * tileWidth;
     const speed = width / lapDuration;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = reducedMotionQuery().matches;
     let frame;
     let started;
     let previous;

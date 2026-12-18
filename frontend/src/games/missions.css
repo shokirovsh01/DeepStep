@@ -1,0 +1,17 @@
+
+.missions,.missions form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.missions{max-width:760px;margin:auto;border:1px solid #575388;border-radius:24px;padding:clamp(14px,3vw,32px);background:radial-gradient(ellipse at 95% 0,#383467,transparent 65%),#101831;color:#edf6ff;overflow-wrap:anywhere}
+.missions h2{font-size:clamp(19px,3vw,26px);font-weight:750}
+.missions small,.missions strong{color:#89f2de}
+.missions :is(input,select,button,pre){border-radius:12px;padding:12px;border:1px solid #675e9b;background:#101730;color:white;max-width:100%;min-width:0}
+.missions button{background:#30355c;font-weight:650;min-height:45px}
+.missions button:enabled:hover,.missions button:focus-visible{background:#9ef2de;color:#11283b}
+.missions button:disabled{opacity:.66}
+.missions .mission-reset{justify-self:center;background:transparent;border:none;color:#d2c6ff}
+.missions pre{white-space:pre-wrap;color:#9bf6ea}
+.missions progress{display:block;width:100%;accent-color:#65ebcd}
+.mission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
+.mission-box{display:flex;height:166px;padding:10px;background:#070d20;border-radius:12px}
+.mission-box i{height:30px;width:30px;background:#7cdef4;border-radius:7px}
+.mission-box i+i{background:#ffc77e}
+.mission-box i:last-child{background:#be9cff}

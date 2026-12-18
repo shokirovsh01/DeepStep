@@ -55,7 +55,7 @@ export default function MyWork() {
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" });
 
   return (
-    <div className="space-y-6">
+    <div className={workId?"space-y-6":"ds-library ds-works"}>
       {workId ? (
         <>
           <Link to={historyPath} className="choice-pill">← {t("nav.my-work")}</Link>
@@ -68,8 +68,8 @@ export default function MyWork() {
         </>
       ) : (
         <>
-          <PageIntro title={t("nav.my-work")} description={t("work.subtitle")} />
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <PageIntro title={t("nav.my-work")} description={t("work.subtitle")} icon="homework"><Link to={studyPath} className="gradient-btn rounded-xl px-4 py-2 text-sm">{t("revision.newProblem")}</Link></PageIntro>
+          <div className="library-tools">
             <div className="choice-pills" role="group" aria-label={t("work.filter")}>
               {["", ...subjects].map((value) => (
                 <button key={value} type="button" className="choice-pill" aria-pressed={subject === value}
@@ -78,10 +78,10 @@ export default function MyWork() {
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="library-tabs">
               <Link to="/my-work/progress" className="choice-pill">{t("progress.title")}</Link>
               <Link to="/my-work/mistakes" className="choice-pill">{t("mistakes.title")}</Link>
-              <Link to={studyPath} className="gradient-btn rounded-xl px-4 py-2 text-sm">{t("revision.newProblem")}</Link>
+              
             </div>
           </div>
         </>
@@ -92,7 +92,7 @@ export default function MyWork() {
       {workId && data && <><StudyPractice key={data.id} initialWork={data} /><PublishWork key={data.id} work={data} username={user.username} /></>}
       {!workId && data && (
         <>
-          {!data.results.length && <p className="text-sm text-slate-600 dark:text-slate-300">
+          {!data.results.length && <p className="library-empty">
             {t(subject ? "work.emptySubject" : "work.empty")}
           </p>}
           <ul className="grid gap-3 lg:grid-cols-2">

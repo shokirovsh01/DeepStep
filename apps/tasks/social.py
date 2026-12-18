@@ -9,8 +9,11 @@ from rest_framework.response import Response
 
 from apps.submissions.models import SolutionBranch
 
+from apps.accounts.notification_events import group_recipients, notify
+
 from .models import GroupAssignment, LiveAnswer, LiveQuiz, PeerRequest, PeerResponse, StudyGroup
 from .practice import public_questions
+from .models import PracticeSet, QuickLobby, QuizQuestion
 
 
 class PeerInput(serializers.Serializer):
@@ -75,7 +78,8 @@ class PeerDetailView(GenericAPIView):
 
 class LiveCreate(serializers.Serializer):
     group_id = serializers.UUIDField()
-    practice_id = serializers.UUIDField()
+    practice_id = serializers.UUIDField(required=False)
+    count = serializers.ChoiceField(choices=[3,5,10],required=False)
     teams = serializers.BooleanField(default=False)
 
 
@@ -85,7 +89,7 @@ class LiveAnswerInput(serializers.Serializer):
 
 
 def live_session(code, user):
-    sessions = LiveQuiz.objects.filter(Q(group__owner=user) | Q(group__members=user)).select_related(
+    sessions = LiveQuiz.objects.filter(Q(group__owner=user) | Q(group__members=user,lobby__isnull=True) | Q(lobby__players=user)).select_related(
         "group", "practice",
     ).distinct()
     return get_object_or_404(sessions, code=code.upper())
@@ -95,10 +99,29 @@ class LiveCreateView(GenericAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = LiveCreate
 
+    @transaction.atomic
     def post(self, request):
+        from apps.accounts.operations import require_available
+        require_available("live")
         form = self.get_serializer(data=request.data)
         form.is_valid(raise_exception=True)
         group = get_object_or_404(StudyGroup, pk=form.validated_data["group_id"], owner=request.user)
+        count=form.validated_data.get("count")
+        if count:
+            if form.validated_data["teams"] or "practice_id" in form.validated_data:
+                raise serializers.ValidationError("Для быстрой игры выбери личный режим.")
+            questions=[dict(prompt=q.prompt,options=[q.option_a,q.option_b,q.option_c,q.option_d],
+                            correct_index=q.correct_index,explanation=q.explanation)
+                       for q in QuizQuestion.objects.filter(is_published=True).order_by("?")[:count]]
+            if len(questions)!=count:
+                raise serializers.ValidationError("Недостаточно вопросов.")
+            practice=PracticeSet.objects.create(owner=request.user,kind=PracticeSet.SHARED,
+                title="Блиц · "+group.title,questions=questions)
+            room=LiveQuiz.objects.create(group=group,practice=practice)
+            QuickLobby.objects.create(quiz=room)
+            return Response({"code":room.code},status=201)
+        if "practice_id" not in form.validated_data:
+            raise serializers.ValidationError("Выбери задание.")
         assignment = get_object_or_404(GroupAssignment, group=group, practice_id=form.validated_data["practice_id"])
         roster = {}
         if form.validated_data["teams"]:
@@ -107,7 +130,28 @@ class LiveCreateView(GenericAPIView):
                 raise serializers.ValidationError({"detail": "Для командной игры нужны хотя бы два участника группы."})
             roster = {"blue": members[::2], "orange": members[1::2]}
         room = LiveQuiz.objects.create(group=group, practice=assignment.practice, team_roster=roster)
+        notify(group_recipients(group, request.user, include_owner=False), group.title,
+               f"Открылась живая викторина: {assignment.practice.title}", f"/live-quiz/{room.code}")
         return Response({"code": room.code}, status=status.HTTP_201_CREATED)
+
+
+class LiveJoinView(GenericAPIView):
+    permission_classes=[IsAuthenticated]
+    serializer_class=serializers.Serializer
+
+    @extend_schema(request=None,responses={200:dict})
+    @transaction.atomic
+    def post(self,request,code):
+        room=get_object_or_404(LiveQuiz.objects.select_for_update(),code=code.upper())
+        if room.group.owner_id!=request.user.pk:
+            if hasattr(room,"lobby"):
+                if room.phase=="waiting":
+                    room.lobby.players.add(request.user)
+                elif not room.lobby.players.filter(pk=request.user.pk).exists():
+                    raise serializers.ValidationError("Игра уже началась.")
+            elif not room.group.members.filter(pk=request.user.pk).exists():
+                return Response(status=404)
+        return Response({"code":room.code})
 
 
 class LiveDetailView(GenericAPIView):
@@ -124,6 +168,8 @@ class LiveDetailView(GenericAPIView):
             "phase": quiz.phase, "position": quiz.position, "total": len(questions),
             "question": public_questions([question])[0] if quiz.phase in ("question", "review") else None,
         }
+        if hasattr(quiz,"lobby"):
+            data["players"]=quiz.lobby.players.count()
         if quiz.team_roster:
             data["my_team"] = next((key for key, members in quiz.team_roster.items() if request.user.pk in members), None)
             data["teams"] = [{"id": key, "members": len(members)} for key, members in quiz.team_roster.items()]

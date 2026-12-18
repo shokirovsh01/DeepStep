@@ -7,6 +7,9 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounts.conversations import notify_chat
+from apps.accounts.notification_events import group_recipients, notify
+
 from .assessment import group_for_member
 
 
@@ -61,4 +64,8 @@ class GroupBoardView(GenericAPIView):
             target = get_object_or_404(group.board_items.filter(message=""), pk=data["on_stroke"])
         item = group.board_items.create(author=request.user, request_id=data["request_id"],
                                         points=data.get("points", []), message=data.get("message", ""), on_stroke=target)
+        notify_chat("group", group.pk)
+        if item.message:
+            notify(group_recipients(group, request.user), group.title, "Новый комментарий на доске группы.",
+                   f"/groups/{pk}/board", kind="group_board")
         return Response(board_data(item), status=status.HTTP_201_CREATED)

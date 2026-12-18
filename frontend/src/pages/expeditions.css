@@ -1,0 +1,34 @@
+.voy42{max-width:1040px;margin:20px auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.voy42,.voy42 [data-route="0"]{--hue:#7fede9}
+.voy42[data-route="1"],.voy42 [data-route="1"]{--hue:#ffbb72}
+.voy42[data-route="2"],.voy42 [data-route="2"]{--hue:#d4a3ff}
+.voy42 :is(header,section,details),.voy42 .v-cards>*{border:1px solid #53618588;border-radius:22px;padding:clamp(16px,3vw,32px);background:#101932;color:#f4f8ff}
+.voy42 header{background:linear-gradient(105deg,#070d22 4%,#07132c85 80%),url('../assets/deepstep-nebula.webp') center/cover;overflow:hidden}
+.voy42 nav,.voy42 .v-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.voy42 nav a,.voy42 summary{cursor:pointer;font-weight:700;padding:8px 0}
+.voy42 h1{font-weight:850;line-height:1.06;font-size:clamp(30px,5vw,62px);margin:12px 0}
+.voy42 h2{font-size:clamp(21px,3vw,30px);font-weight:800}
+.voy42 p{line-height:1.6;margin:10px 0;max-width:64ch}
+.voy42 :is(header,section) p,.voy42 .v-cards span{color:#c6d4ee}
+.voy42 small,.voy42 .v-row b,.voy42 .v-pilot strong{color:var(--hue);font-weight:700;letter-spacing:.06em}
+.voy42 .v-space{position:relative;height:clamp(110px,17vw,190px)}
+.voy42 .v-world,.voy42 .v-cards i{width:clamp(84px,14vw,165px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ffffffc9,transparent 27%,#11163855 51%,#05071b 76%),repeating-linear-gradient(157deg,transparent 0 6px,#23264b26 8px 12px),var(--hue);box-shadow:0 0 32px color-mix(in srgb,var(--hue) 40%,transparent),inset 2px 2px 6px #fff9}
+.voy42 .v-world{position:absolute;right:1%;top:50%;transform:translateY(-50%)}
+.voy42 .v-trail{position:absolute;top:50%;width:80%;border-top:2px dashed #b6ddff70}
+.voy42 svg{position:absolute;width:clamp(48px,10vw,90px);top:50%;transition:left 1s ease;animation:ship42 3s ease-in-out infinite;filter:drop-shadow(0 0 11px #7dbeff)}
+@keyframes ship42{0%,100%{transform:translateY(-60%) rotate(-4deg)}50%{transform:translateY(-40%) rotate(4deg)}}
+.voy42 .v-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+.voy42 .v-cards>*{display:grid;align-content:start;text-align:left;gap:12px;background:linear-gradient(130deg,#1e2a4c,#11162d)}
+.voy42 .v-cards i{display:block;width:54px}
+.voy42 .v-cards strong{font-size:20px}
+.voy42 button,.voy42 input{min-height:44px;max-width:100%;border-radius:14px;border:1px solid #555f87;background:#1e2b50;color:white;padding:10px 14px;margin:6px 6px 6px 0;cursor:pointer}
+.voy42 input{cursor:text;font-size:16px;width:180px}
+.voy42 button:hover,.voy42 .v-cards a:hover{border-color:var(--hue);box-shadow:0 0 18px #74baff33}
+.voy42 .v-go,.voy42 .v-grid button[data-home=true]{background:var(--hue);color:#0a1631;font-weight:800}
+.voy42 .v-pilot{display:grid;grid-template-columns:1fr minmax(230px,330px);gap:16px;align-items:center}
+.voy42 .v-pilot strong{font-size:24px}
+.voy42 .v-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.voy42 .v-grid button{padding:0;margin:0;aspect-ratio:1;width:100%;border-radius:10px}
+.voy42 button:disabled{opacity:.55}
+@media(max-width:640px){.voy42 .v-pilot{grid-template-columns:minmax(0,1fr)}.voy42 .v-grid{max-width:330px;width:100%;margin:auto}}
+@media(prefers-reduced-motion:reduce){.voy42 svg{animation:none;transition:none;transform:translateY(-50%)}}

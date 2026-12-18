@@ -1,72 +1,111 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
+import PushSettings from "../components/PushSettings";
 import PageIntro from "../components/PageIntro";
 import TodayCard from "../components/TodayCard";
 
 export default function Notifications() {
   const { user, loading } = useAuth();
-  const { t } = useI18n();
-  const [notifications, setNotifications] = useState([]);
-  const [error, setError] = useState("");
+  const { t, lang } = useI18n();
+  const username = user?.username;
+  const [result, setResult] = useState(null);
+  const [onlyNew,filterNew]=useState(false);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const notifications = result?.username === username ? result?.list : undefined;
 
   useEffect(() => {
-    if (!user) return;
-    api("/notifications/")
-      .then(setNotifications)
-      .catch((err) => setError(err.message));
+    if (!username) return;
+    let controller;
 
-    // Mark as read on load
-    api("/notifications/", { method: "POST" }).catch(() => {});
-  }, [user]);
+    function refresh() {
+      if (document.hidden) return;
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      api("/notifications/", { signal })
+        .then((list) => {
+          if (!signal.aborted) { setResult({ username, list }); setError(false); }
+        }).catch(() => { if (!signal.aborted) setError(true); });
+    }
 
-  if (loading) return <p className="text-slate-500 py-8 text-center">{t("common.loading")}</p>;
-  if (!user) return <Navigate to="/login" replace />;
+    refresh();
+    const timer = window.setInterval(refresh, 8000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("deepstep:notifications-read", refresh);
+    return () => {
+      controller?.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("deepstep:notifications-read", refresh);
+    };
+  }, [username]);
 
-  return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <PageIntro title={t("nav.notifications")} description={t("shell.notificationsIntro")} tone="blue" mark="·" />
-      <TodayCard only="cards" />
+  async function markRead(body) {
+    setBusy(true);
+    try {
+      await api("/notifications/", { method: "POST", body });
+      setResult((current) => current?.username === username ? {
+        username, list: current.list.map((item) =>
+          item.id === body.id || item.id <= body.through_id ? { ...item, is_read: true } : item),
+      } : current);
+      setError(false);
+      window.dispatchEvent(new Event("deepstep:notifications-read"));
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
 
-      {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-600 dark:text-rose-400 font-medium">
-          {error}
-        </div>
-      )}
+  if (loading) return <p role="status">{t("common.loading")}</p>;
+  if (!user) return <Navigate to="/login" state={{ next: "/notifications" }} replace />;
 
-      <div className="space-y-3">
-        {notifications.map((item) => (
-          <div
-            key={item.id}
-            className={`p-5 rounded-2xl border transition-colors ${
-              item.is_read
-                ? "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800/80"
-                : "bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-900/50"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">{item.title}</h3>
-              <span className="text-[10px] text-slate-400 font-medium">
-                {new Date(item.created_at).toLocaleString()}
-              </span>
-            </div>
-            <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {item.message}
-            </p>
+  return <div className="max-w-3xl mx-auto space-y-6">
+    <PageIntro title={t("nav.notifications")} tone="blue" icon="bell" />
+    <PushSettings key={username}/>
+    {notifications?.some((item) => !item.is_read) && (
+      <button type="button" className="choice-pill" disabled={busy}
+        onClick={() => markRead({ through_id: notifications.reduce((max, item) => Math.max(max, item.id), 0) })}>
+        {t("notifications.markAll")}
+      </button>
+    )}
+    {error && <p role="alert" className="text-sm">{t("notifications.unavailable")}</p>}
+    {!notifications && !error && <p role="status">{t("common.loading")}</p>}
+    {notifications?.length === 0 && <p>{t("notifications.empty")}</p>}
+    {!!notifications?.length&&<div className="choice-pills">
+      <button className="choice-pill" aria-pressed={!onlyNew} onClick={()=>filterNew(false)}>{lang==="en"?"All":lang==="tg"?"Ҳама":"Все"} · {notifications.length}</button>
+      <button className="choice-pill" aria-pressed={onlyNew} onClick={()=>filterNew(true)}>{lang==="en"?"Unread":lang==="tg"?"Нахонда":"Непрочитанные"} · {notifications.filter(n=>!n.is_read).length}</button>
+    </div>}
+    {onlyNew&&!!notifications?.length&&notifications.every(n=>n.is_read)&&<p role="status">{lang==="en"?"All caught up":lang==="tg"?"Ҳама хонда шуд":"Все уведомления прочитаны"}</p>}
+    <ul className="space-y-3">
+      {notifications?.filter(n=>!onlyNew||!n.is_read).map((item) => {
+        const link = /^\/[A-Za-z0-9-]+(?:\/[A-Za-z0-9-]+)*\/?$/.test(item.url);
+        return <li key={item.id} className={"glass-panel rounded-2xl p-4 " + (item.is_read ? "" : "border-l-4 border-l-indigo-500")}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-bold">{item.title}</h2>
+            <time dateTime={item.created_at} className="text-xs text-slate-600 dark:text-slate-300">
+              {new Date(item.created_at).toLocaleString(lang)}
+            </time>
           </div>
-        ))}
-
-        {!notifications.length && (
-          <div className="py-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 text-slate-500">
-            <svg className="w-10 h-10 mx-auto text-slate-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <p className="text-xs">Уведомлений пока нет.</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+          <p className="mt-2 text-sm break-words">{item.message}</p>
+          {(link || !item.is_read) && <div className="mt-3 flex flex-wrap gap-2">
+            {link && <Link className="choice-pill" to={item.url} onClick={item.is_read ? undefined : () => markRead({ id: item.id })}>
+              {t("notifications.open")}
+            </Link>}
+            {!item.is_read && <button type="button" disabled={busy} className="choice-pill" onClick={() => markRead({ id: item.id })}>
+              {t("notifications.mark")}
+            </button>}
+          </div>}
+        </li>;
+      })}
+    </ul>
+    <TodayCard only="cards" />
+  </div>;
 }
+

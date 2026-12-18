@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import {useCatalog} from "../components/useCatalog";
+import LearningIcon from "../components/LearningIcon";
+import { useEffect, useState, useRef } from "react";
 import { Navigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useResultAnchor } from "../context/useResultAnchor";
@@ -8,7 +10,10 @@ import PageIntro from "../components/PageIntro";
 
 export default function Notes() {
   const { user, loading } = useAuth();
-  const { t } = useI18n();
+  const { t,lang } = useI18n();
+  const {matches,bar}=useCatalog();
+  const field=useRef(null);
+  const search=lang==="en"?"Search notes":lang==="tg"?"Ҷустуҷӯи қайдҳо":"Найти заметку";
 
   const [notes, setNotes] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -31,6 +36,8 @@ export default function Notes() {
   if (loading) return <p className="text-slate-500 py-8 text-center">{t("common.loading")}</p>;
   if (!user) return <Navigate to="/login" replace />;
 
+  const visible=notes.filter(note=>matches(note.title,note.content));
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -48,6 +55,7 @@ export default function Notes() {
         });
         setNotes((prev) => [data, ...prev]);
       }
+      bar.setQuery("");
       setTitle("");
       setContent("");
       setEditingId(null);
@@ -58,6 +66,7 @@ export default function Notes() {
 
   function startEdit(note) {
     setEditingId(note.id);
+    field.current?.focus();
     setTitle(note.title);
     setContent(note.content);
   }
@@ -80,7 +89,7 @@ export default function Notes() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="ds-library ds-notes">
       <PageIntro title={t("notes.title")} description={t("notes.subtitle")} tone="gold" mark="✎" />
 
       {error && (
@@ -89,7 +98,7 @@ export default function Notes() {
         </div>
       )}
 
-      {/* Form Container */}
+      <div className="library-desk">
       <form
         onSubmit={handleSubmit}
         className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-3"
@@ -98,6 +107,7 @@ export default function Notes() {
           {t(editingId ? "notes.edit" : "notes.create")}
         </h2>
         <input
+          ref={field} aria-label={t("notes.titleField")}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t("notes.titleField")}
@@ -105,6 +115,7 @@ export default function Notes() {
           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
         />
         <textarea
+          aria-label={t("notes.contentField")}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={t("notes.contentField")}
@@ -131,9 +142,15 @@ export default function Notes() {
         </div>
       </form>
 
-      {/* Notes List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {notes.map((note) => (
+      <div className="library-list">
+        {notes.length>0&&<div className="catalog-search">
+          <LearningIcon name="search" bare/>
+          <input type="search" aria-label={search} placeholder={search} value={bar.query} onChange={e=>bar.setQuery(e.target.value)}/>
+          <output>{visible.length} / {notes.length}</output>
+        </div>}
+        {notes.length>0&&!visible.length&&<p role="status">{lang==="en"?"No matches":lang==="tg"?"Чизе ёфт нашуд":"Ничего не найдено"}</p>}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {visible.map((note) => (
           <div
             key={note.id}
             id={String(note.id)}
@@ -183,6 +200,7 @@ export default function Notes() {
           </div>
         )}
       </div>
+      </div></div>
     </div>
   );
 }

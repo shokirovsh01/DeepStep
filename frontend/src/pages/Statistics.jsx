@@ -1,8 +1,14 @@
-import { useEffect, useState } from "react";
+import {PlanAdmin} from "./PlanTools";
+import Operations, {Activity} from "./Operations";
+import HealthPanel from "./HealthPanel";
+import PersonalRoute from "./PersonalRoute";
+import Lumi from "./Lumi";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { MemberAvatar, TitleBadge } from "../components/MemberBadge";
 import PageIntro from "../components/PageIntro";
+import { PresenceLabel } from "../components/LiveChat";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
 
@@ -157,13 +163,60 @@ export default function Statistics() {
   const personal = useStatistics("/statistics/me/", user?.username);
   if (loading) return <p role="status">{t("common.loading")}</p>;
   if (!user) return <Navigate to="/login" replace />;
+  const totals=personal?.data?.totals;
+  const accuracy=totals?.quiz_questions?Math.round(totals.quiz_correct*100/totals.quiz_questions):null;
   return (
-    <div className="space-y-5">
-      <PageIntro title={t("nav.statistics")} description={t("stats.personalIntro")} mark="↗" />
+    <div className="space-y-5 ds-insights">
+      <header className="ds-report">
+        <div><h1>{t("nav.statistics")}</h1><p>{t("stats.personalIntro")}</p>
+          <Link to={totals?.open?"/my-work/mistakes":"/challenges"}>{t(totals?.open?"mobile.mistakes":"home.practice")} →</Link>
+        </div>
+        {accuracy!==null&&<div className="ds-score"><strong style={{"--score":accuracy+"%"}}>{accuracy}%</strong>
+          <small>{t("stats.quizCorrect")} · {totals.quiz_correct} / {totals.quiz_questions}</small></div>}
+      </header>
       <Status response={personal} />
+      <PersonalRoute key={user.username}/>
+      {personal?.data?.weekly && <Weekly data={personal.data} />}
       {personal?.data && <Summary data={personal.data} privateLinks />}
     </div>
   );
+}
+
+function UserDirectory({ account, selected, onSelect }) {
+  const { t, lang } = useI18n();
+  const [page, setPage] = useState(1);
+  const response = useStatistics("/statistics/admin/users/directory/?page=" + page, account);
+  const directory = response?.data;
+
+  return <section className={statCard + " space-y-3"} aria-labelledby="stats-user-directory">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="stats-user-directory" className="font-semibold">{t("stats.directory")}</h2>
+      {directory && <span className="text-sm tabular-nums">{t("stats.users")} · {directory.count}</span>}
+    </div>
+    <Status response={response} />
+    {directory && (directory.results.length ? (
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {directory.results.map(({ id, username, online, last_seen_at }) => (
+          <li key={id} className="min-w-0">
+            <button type="button" className="desk-format w-full text-start" aria-pressed={selected === id}
+              aria-controls="stats-selected-user" onClick={() => onSelect(id)}>
+              <span className="min-w-0 break-words">
+                <strong className="block">{username}</strong>
+                <small className="block text-xs"><PresenceLabel online={online} lastSeen={last_seen_at} lang={lang} /></small>
+              </span><span aria-hidden="true">→</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    ) : <p className="text-sm">{t("stats.none")}</p>)}
+    {(page > 1 || directory?.next) && <nav className="choice-pills" aria-label={t("stats.directory")}>
+      <button type="button" className="choice-pill" disabled={page === 1 || !response}
+        onClick={() => setPage(page - 1)}>{t("stats.directoryPrevious")}</button>
+      <span className="self-center px-2 text-sm tabular-nums" aria-live="polite">{page}</span>
+      <button type="button" className="choice-pill" disabled={!directory?.next}
+        onClick={() => setPage(page + 1)}>{t("stats.directoryNext")}</button>
+    </nav>}
+  </section>;
 }
 
 export function AdminStatistics() {
@@ -173,12 +226,18 @@ export function AdminStatistics() {
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [selected, setSelected] = useState(null);
+  const [fromDirectory, setFromDirectory] = useState(false);
+  const details = useRef(null);
   const account = user?.is_staff ? user.username : "";
   const filter = params.get("period");
   const period = periods.includes(filter) ? filter : "7";
   const site = useStatistics("/statistics/admin/?period=" + period, account);
   const matches = useStatistics(submitted && "/statistics/admin/users/?q=" + encodeURIComponent(submitted), account);
   const learner = useStatistics(selected && "/statistics/admin/users/" + selected + "/", account);
+
+  useEffect(() => {
+    if (fromDirectory && selected) details.current?.focus();
+  }, [fromDirectory, selected]);
 
   if (loading) return <p role="status">{t("common.loading")}</p>;
   if (!user) return <Navigate to="/login" replace />;
@@ -194,8 +253,13 @@ export function AdminStatistics() {
   const subjects = site?.data?.subjects || [];
   return (
     <div className="space-y-5">
-      <PageIntro title={t("nav.admin-statistics")} description={t("stats.adminIntro")} tone="blue" mark="▥" />
-      <Link to="/question-reports" className="choice-pill inline-flex">{t("report.admin")}</Link>
+      <PageIntro title={t("nav.admin-statistics")} description={t("stats.adminIntro")} tone="blue" icon="progress">
+        <a className="jump-directory" href="#stats-user-directory">{t("stats.directory")} ↓</a>
+      </PageIntro>
+      <HealthPanel/>
+      <Operations/>
+      <PlanAdmin/>
+      <Link to="/question-reports" className="choice-pill inline-flex">Банк вопросов и обращения</Link>
       <div className="choice-pills" role="group" aria-label={t("stats.period")}>
         {periods.map((value) => (
           <button key={value} type="button" className="choice-pill" aria-pressed={value === period}
@@ -203,6 +267,7 @@ export function AdminStatistics() {
         ))}
       </div>
       <Status response={site} />
+      <Activity rows={site?.data?.activity}/>
       {totals && <Metrics values={[
         ["stats.users", totals.users], ["stats.registrations", totals.registrations], ["stats.active", totals.active],
         ["stats.quizRuns", totals.quiz_runs], ["stats.reviews", totals.study_reviews],
@@ -235,13 +300,72 @@ export function AdminStatistics() {
           <ul className="flex flex-wrap gap-2">
             {matches.data.map((item) => (
               <li key={item.id}><button type="button" className="choice-pill" aria-pressed={item.id === selected}
-                onClick={() => setSelected(item.id)}>{item.username}</button></li>
+                onClick={() => { setFromDirectory(false); setSelected(item.id); }}>{item.username}</button></li>
             ))}
           </ul>
         ) : <p className="text-sm">{t("stats.noMatch")}</p>)}
       </section>
-      {selected && <Status response={learner} />}
-      {learner?.data && <Summary data={learner.data} />}
+      <div id="stats-selected-user" ref={details} tabIndex={-1} hidden={!selected}>
+        {selected && <Status response={learner} />}
+        {learner?.data && <Summary data={learner.data} />}
+      </div>
+      <UserDirectory key={account} account={account} selected={selected} onSelect={(id) => {
+        if (selected === id) { details.current?.focus(); return; }
+        setFromDirectory(true);
+        setSelected(id);
+      }} />
     </div>
   );
+}
+
+function weekTotals(days) {
+  const sum = key => days.reduce((n,day)=>n+day[key],0);
+  const questions=sum("questions"), correct=sum("correct");
+  return {questions,correct,runs:sum("runs"),active:days.filter(d=>d.runs).length,
+    accuracy:questions?Math.round(correct*100/questions):null};
+}
+
+function Weekly({data}){
+  const [selected,pick]=useState(6);
+  const {t}=useI18n();
+  const {days,subjects}=data.weekly;
+  const current=days.slice(7), previous=weekTotals(days.slice(0,7)), now=weekTotals(current);
+  const chosen=current[selected];
+  const peak=Math.max(1,...current.map(day=>day.questions));
+  const label=date=>date.slice(5).split("-").reverse().join(".");
+  const ranked=subjects.map(row=>({...row,name:subjectName(data.subjects.find(item=>item.slug===row.slug)||row,t)}))
+    .sort((a,b)=>a.correct/a.questions-b.correct/b.questions||b.questions-a.questions);
+  const focus=ranked[0];
+  const diff=now.accuracy!==null&&previous.accuracy!==null?now.accuracy-previous.accuracy:null;
+  const message=!focus?"Начни с короткого теста. После него я покажу, что стоит повторить.":
+    focus.correct===focus.questions?"За семь дней все ответы верные! Выбери новую тему или попробуй экзамен.":
+    "Повторим предмет «"+focus.name+"»? Верных ответов "+focus.correct+" из "+focus.questions+". Разбери одну ошибку и пройди ещё один тест.";
+  return <section className={statCard+" space-y-4"} aria-label="Недельный отчёт">
+    <h2 className="text-xl font-bold">Тесты за семь дней · {label(current[0].date)} — {label(current[6].date)}</h2>
+    <p className="text-sm">Сохранённые тесты из «Заданий» · время Душанбе</p>
+    <div className="rounded-2xl p-4" style={{background:"linear-gradient(130deg,#111b35,#332651)",color:"#f4f3ff"}}>
+      <strong className="text-2xl">{now.accuracy===null?"Нет ответов":now.accuracy+"% верно"}</strong>
+      <p>Тестов · {now.runs}　Дней с занятиями · {now.active}/7</p>
+      <div className="my-4 grid grid-cols-7 gap-1 text-center text-xs">
+        {current.map((day,i)=><button type="button" aria-pressed={selected===i} onClick={()=>pick(i)} key={day.date} className="min-w-0" aria-label={day.date+" · верно "+day.correct+" из "+day.questions}>
+          <span style={{height:80,display:"flex",alignItems:"end",justifyContent:"center"}}>
+            <span style={{height:Math.max(2,80*day.questions/peak),width:"65%",borderRadius:5,overflow:"hidden",background:day.questions?"#ffa987":"#686586",display:"flex",alignItems:"end"}}>
+              <span style={{width:"100%",height:day.questions?100*day.correct/day.questions+"%":0,background:"#74e6d5"}}/>
+            </span>
+          </span>
+          <span className="mt-1">{day.questions?day.correct+"/"+day.questions:"—"}</span>
+          <time dateTime={day.date}>{label(day.date)}</time>
+        </button>)}
+      </div>
+      <p aria-live="polite" className="day74">{label(chosen.date)} · {chosen.questions?Math.round(100*chosen.correct/chosen.questions)+"% верно · ошибок "+(chosen.questions-chosen.correct):"Нет ответов"}</p>
+      <p className="text-sm"><span style={{color:"#74e6d5"}}>● Верно</span>　<span style={{color:"#ffa987"}}>● Ошибки</span> · верно / всего</p>
+      <p className="mt-3 text-sm">Предыдущие семь дней · {label(days[0].date)} — {label(days[6].date)} · {previous.questions?previous.correct+"/"+previous.questions+" ("+previous.accuracy+"%)":"нет ответов"}</p>
+      <p>{diff===null?"Для сравнения нужны ответы в обоих периодах.":diff===0?"Точность не изменилась.":"Изменение точности "+(diff>0?"+":"")+diff+" п. п."}</p>
+    </div>
+    <Lumi message={message} mood={!focus?"idle":focus.correct===focus.questions?"win":"think"}/>
+    {focus?<ul className="grid gap-2">{ranked.map(row=><li key={row.slug}>
+      <Link className="choice-pill flex flex-wrap justify-between gap-2" to={"/challenges?subject="+encodeURIComponent(row.slug)}>
+        <strong>{row.name}</strong><span>{row.correct} / {row.questions} · К тестам →</span>
+      </Link></li>)}</ul>:<Link className="choice-pill" to="/challenges">Выбрать тест →</Link>}
+  </section>;
 }

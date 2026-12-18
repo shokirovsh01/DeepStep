@@ -120,6 +120,39 @@ class GameDuel(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 
+
+class ChessMatch(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="hosted_chess_matches")
+    guest = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="joined_chess_matches", null=True, blank=True,
+    )
+    invited_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                     related_name="chess_invites", null=True, blank=True)
+    fen = models.CharField(max_length=120, default="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+    moves = models.JSONField(default=list, blank=True)
+    revision = models.PositiveIntegerField(default=0)
+    result = models.CharField(max_length=4, blank=True, default="")
+    reason = models.CharField(max_length=32, blank=True, default="")
+    can_claim_draw = models.BooleanField(default=False)
+    time_control = models.PositiveIntegerField(default=0)
+    white_ms = models.PositiveIntegerField(default=0)
+    black_ms = models.PositiveIntegerField(default=0)
+    turn_started_at = models.DateTimeField(null=True, blank=True)
+    rematch_requested = models.CharField(max_length=1, blank=True, default="", db_default="")
+    rematch = models.OneToOneField("self", on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="previous_match")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(guest__isnull=True) | ~models.Q(host=models.F("guest")),
+                name="chess_match_distinct_players",
+            ),
+        ]
+
+
 class PracticeSet(models.Model):
     AI = "ai"
     EXAM = "exam"
@@ -201,6 +234,24 @@ class StudyGroup(models.Model):
     title = models.CharField(max_length=120)
     members = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="joined_study_groups", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class GroupMessage(models.Model):
+    voice_pcm = models.BinaryField(null=True)
+    voice_seconds = models.PositiveSmallIntegerField(default=0)
+    reply_to = models.ForeignKey("self", null=True, on_delete=models.SET_NULL, related_name="+")
+    reactions = models.JSONField(default=dict, blank=True)
+    pinned = models.BooleanField(default=False)
+    interaction_at = models.DateTimeField(null=True, db_index=True)
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE, related_name="chat_messages")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    body = models.TextField(max_length=2000)
+    request_id = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("group", "author", "request_id"),
+                                               name="unique_group_message_request")]
 
 
 class Assessment(models.Model):
@@ -319,6 +370,11 @@ class LiveQuiz(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class QuickLobby(models.Model):
+    quiz = models.OneToOneField(LiveQuiz, on_delete=models.CASCADE, related_name="lobby")
+    players = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="quick_lobbies")
+
+
 class LiveAnswer(models.Model):
     quiz = models.ForeignKey(LiveQuiz, on_delete=models.CASCADE, related_name="answers")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -333,3 +389,158 @@ class LiveAnswer(models.Model):
 
 
 
+
+
+class GroupCourse(models.Model):
+    group = models.ForeignKey(StudyGroup, related_name="courses", on_delete=models.CASCADE)
+    title = models.CharField(max_length=120)
+    lessons = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["group", "title"], name="unique_course_in_group")]
+
+
+class CourseCertificate(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    course = models.ForeignKey(GroupCourse, on_delete=models.CASCADE)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    recipient = models.CharField(max_length=150)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["course", "learner"], name="unique_course_certificate")]
+
+class ClassDesk(models.Model):
+    group = models.OneToOneField(StudyGroup, on_delete=models.CASCADE)
+    settings_school = models.JSONField(default=dict, blank=True)
+    center = models.CharField(max_length=100, blank=True)
+    lesson = models.CharField(max_length=120, blank=True)
+    started = models.DateTimeField(null=True)
+
+
+class ClassTask(models.Model):
+    assigned = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
+    title = models.CharField(max_length=120)
+    instructions = models.TextField(max_length=2000)
+    created = models.DateTimeField(auto_now_add=True)
+
+
+class ClassAnswer(models.Model):
+    task = models.ForeignKey(ClassTask, on_delete=models.CASCADE)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    text = models.TextField(max_length=5000)
+    mark = models.PositiveSmallIntegerField(null=True)
+    feedback = models.TextField(max_length=1200, blank=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        unique_together = ("task", "learner")
+
+
+class FamilyAccess(models.Model):
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    guardian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    approved = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ("group", "learner", "guardian")
+
+class ArenaMatch(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    guest = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", null=True)
+    mode = models.CharField(max_length=12)
+    pace = models.PositiveSmallIntegerField(default=0)
+    topic = models.CharField(max_length=100, blank=True)
+    content = models.JSONField(default=list)
+    events = models.JSONField(default=list)
+    start = models.DateTimeField(null=True)
+    created = models.DateTimeField(auto_now_add=True)
+    version = models.PositiveIntegerField(default=0)
+
+class WorldLog(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    data = models.JSONField(default=dict)
+    energy = models.PositiveIntegerField(default=0)
+    pilot = models.UUIDField(default=uuid4,unique=True)
+    seen = models.DateTimeField(null=True)
+    x = models.IntegerField(default=0)
+    z = models.IntegerField(default=0)
+
+
+class SchoolDiploma(models.Model):
+    code = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    issuer = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="+", on_delete=models.CASCADE)
+    center = models.CharField(max_length=100)
+    title = models.CharField(max_length=120)
+    issued = models.DateTimeField(auto_now_add=True)
+    revoked = models.BooleanField(default=False)
+
+
+class SchoolCup(models.Model):
+    code = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    host = models.ForeignKey(StudyGroup, related_name="+", on_delete=models.CASCADE)
+    teams = models.ManyToManyField(StudyGroup)
+    title = models.CharField(max_length=120)
+    questions = models.JSONField()
+    closed = models.BooleanField(default=False)
+
+
+class CupScore(models.Model):
+    cup = models.ForeignKey(SchoolCup, on_delete=models.CASCADE)
+    team = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    points = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = ("cup","learner")
+
+
+class ChessClub(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    title = models.CharField(max_length=48)
+    version = models.PositiveIntegerField(default=0)
+    study = models.JSONField(default=dict)
+
+
+class ChessPlayer(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True)
+    rating = models.IntegerField(default=1200)
+    games = models.PositiveIntegerField(default=0)
+    club = models.ForeignKey(ChessClub, on_delete=models.SET_NULL, null=True)
+    queued = models.DateTimeField(null=True, db_index=True)
+    ranked = models.ForeignKey(ChessMatch, on_delete=models.SET_NULL, null=True)
+
+
+class CommunityEntry(models.Model):
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=12)
+    title = models.CharField(max_length=120)
+    text = models.TextField(blank=True)
+    link = models.URLField(blank=True, max_length=500)
+    starts = models.DateTimeField(null=True)
+    target = models.PositiveIntegerField(default=1)
+    people = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="+")
+    stars = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="+")
+    parent = models.ForeignKey("self", null=True, on_delete=models.CASCADE)
+    closed = models.BooleanField(default=False)
+    deadline = models.DateTimeField(null=True)
+    remaining = models.PositiveIntegerField(default=0)
+    revision = models.PositiveIntegerField(default=0)
+
+
+class CommunityProfile(models.Model):
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    status = models.CharField(max_length=80, blank=True)
+    thanks = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="+")
+    saved = models.ManyToManyField(GroupMessage, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["group","user"], name="unique_community_profile")]

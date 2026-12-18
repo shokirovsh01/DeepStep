@@ -1,7 +1,11 @@
+import ToolCard from "../components/ToolCard";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import PageIntro from "../components/PageIntro";
+import LearningIcon from "../components/LearningIcon";
+import StudyToolCatalog from "../components/StudyToolCatalog.jsx";
+import { findStudyTool } from "../components/studyToolCatalog.js";
 import { useAuth } from "../context/useAuth";
 import { useI18n } from "../context/useI18n";
 
@@ -9,26 +13,28 @@ const field = "rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-70
 const panel = "stats-card max-w-3xl space-y-3 rounded-xl p-4";
 const primary = "gradient-btn w-fit rounded-lg px-4 py-2";
 const errorText = "Не удалось выполнить действие. Попробуй ещё раз.";
-const titles = { "study-plan": "План к контрольной", "my-search": "Поиск по своим материалам", "notes-quiz": "Тест по конспекту", "review-sheet": "Лист повторения" };
+const toolViews = { "study-plan": Plan, "my-search": Search, "notes-quiz": Material, "review-sheet": ReviewSheet };
 
 export default function StudyTools({ page }) {
   const { user, loading } = useAuth();
   const { t } = useI18n();
-  const View = { "study-plan": Plan, "my-search": Search, "notes-quiz": Material, "review-sheet": ReviewSheet }[page];
-  return <section className="space-y-5">
-    <PageIntro title={titles[page] || "Учебные инструменты"} />
-    {View ? (
-      loading ? <p role="status">{t("common.loading")}</p> : !user ? (
+  const View = toolViews[page];
+  if (!View) return <StudyToolCatalog />;
+
+  const tool = findStudyTool(page);
+  return (
+    <section className="study-tool-detail space-y-5">
+      <PageIntro title={t(tool.title)} description={t(tool.hint)} icon={tool.icon} tone="blue" />
+      <Link className="study-tool-back" to="/study-tools">
+        <LearningIcon name="arrow" bare />
+        {t("nav.study-tools")}
+      </Link>
+      {page==="notes-quiz" && <div className="study-related"><ToolCard slug="pdf-quiz"/></div>}
+      {loading ? <p role="status">{t("common.loading")}</p> : !user ? (
         <Link className="choice-pill" state={{ next: "/" + page }} to="/login">{t("nav.login")}</Link>
-      ) : <View key={user.username} />
-    ) : <ul className="grid max-w-3xl gap-2">
-      {[["language-lab", t("nav.language-lab")], ["dictation", t("quick.dictation")], ["english-dialogues", t("quick.dialogues")],
-        ["skill-map", t("quick.skillMap")], ["homework", t("quick.homework")], ["adaptive-practice", t("quick.adaptive")], ["workshop", t("quick.workshop")], ["formulas", t("quick.formulas")], ["units", t("quick.units")], ["formula-trainer", t("quick.trainer")], ["study-journal", t("nav.study-journal")], ...Object.entries(titles), ["learning-paths", "Маршруты и практика"], ["laboratory", "Интерактивная лаборатория"],
-        ["diagnostic", "Подобрать уровень"], ["peer-review", "Взаимная проверка решений"], ["live-quiz", "Живая викторина"]].map(([slug, title]) =>
-        <li key={slug}><Link className="desk-format" to={"/" + slug}>{title}<span aria-hidden="true"> →</span></Link></li>
-      )}
-    </ul>}
-  </section>;
+      ) : <View key={user.username} />}
+    </section>
+  );
 }
 
 function Plan() {
@@ -184,3 +190,4 @@ function ReviewSheet() {
     )}
   </div>;
 }
+

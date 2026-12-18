@@ -1,0 +1,53 @@
+x-production-backend: &production-backend
+  image: deepstep-production-backend
+  env_file: !override [.env.production]
+  environment:
+    DJANGO_SETTINGS_MODULE: server.production
+    DB_NAME: ""
+  volumes: !override
+    - ${DEEPSTEP_DATA_DIR:-./.production-data}:/data
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *production-backend
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    ports: !reset []
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py collectstatic --noinput
+        exec uvicorn server.asgi:application --host 0.0.0.0 --port 8000 --workers 2 --ws websockets --ws-max-size 24576 --ws-max-queue 8
+    volumes: !override
+      - ${DEEPSTEP_DATA_DIR:-./.production-data}:/data
+      - sandbox_socket:/run/deepstep-sandbox:ro
+
+  verified-backups:
+    <<: *production-backend
+    profiles: ["verified-backups"]
+    command: ["python", "manage.py", "verified_backup", "--daily"]
+
+  worker:
+    <<: *production-backend
+
+  telegram:
+    <<: *production-backend
+
+  redis:
+    restart: unless-stopped
+
+  sandbox:
+    restart: unless-stopped
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:${DEEPSTEP_PORT:-18081}:5173"
+    volumes:
+      - ./frontend/nginx.production.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${DEEPSTEP_DATA_DIR:-./.production-data}/static:/srv/static:ro
+      - ${DEEPSTEP_DATA_DIR:-./.production-data}/media/avatars:/srv/avatars:ro
+    restart: unless-stopped

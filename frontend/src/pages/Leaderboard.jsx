@@ -50,7 +50,7 @@ export default function Leaderboard() {
 
   return (
     <section className="mx-auto max-w-6xl space-y-6">
-      <PageIntro title={t("rank.title")} description={t("rank.description")} tone="gold" />
+      <PageIntro title={t("rank.title")} description={t("rank.description")} tone="gold" icon="leaderboard" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="choice-pills">
           <button type="button" className="choice-pill" aria-pressed={category === "all"} onClick={() => selectCategory("all")}>{t("rank.all")}</button>
@@ -71,7 +71,7 @@ export default function Leaderboard() {
           <div className="rank-podium">
             {rows.slice(0, 3).map((item) => (
               <Link key={item.id} to={profileLink(item.username)} className={"rank-spot rank-spot-" + item.place}>
-                <span className="rank-position">{item.place}</span>
+                <span className="rank-position" data-place={item.place}>{item.place}</span>
                 <MemberAvatar member={item} className="size-12" />
                 <div className="min-w-0">
                   <p className="truncate font-bold">{item.username}</p>

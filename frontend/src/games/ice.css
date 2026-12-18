@@ -1,0 +1,19 @@
+.game-preview-hockey{background:radial-gradient(circle at 32% 68%,#41eaff 0 6%,#0893ca 7%,transparent 8%),radial-gradient(circle at 68% 32%,#ff80b9 0 6%,#b91469 7%,transparent 8%),linear-gradient(155deg,#481431,#101634 50%,#084165)!important}
+.ice{display:grid;justify-items:center;gap:14px}
+.ice-board{position:relative;width:min(100%,calc((100svh - 150px)*.6),450px);min-width:min(100%,240px);color:#effaff}
+.ice-board>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:clamp(12px,3vw,16px);font-weight:750;padding:6px;background:#0b112a;border-radius:15px}
+.ice-board span:first-child{color:#65f6ff}
+.ice-board span:last-child{color:#ff86b6}
+.ice svg{width:100%;display:block;touch-action:none;user-select:none;border-radius:22px;background:linear-gradient(#421633,#111630 44%,#0b1831 56%,#073b54);box-shadow:0 0 0 2px #94beff70,0 0 36px #4695ff24;margin-top:8px}
+.ice svg:focus{outline:2px solid #85cfff}
+.ice-cover{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);display:grid;gap:10px;text-align:center;padding:16px;width:90%;background:#080f24f5;border:1px solid #818acb88;border-radius:18px}
+.ice button,.ice select,.battle button{min-height:42px;background:#242e55;color:white;border:1px solid #98acdf60;border-radius:12px;padding:7px 10px;font-weight:650;min-width:0}
+.ice-cover button:first-of-type,.battle button:hover:enabled{background:#86f3ec;color:#0d1d37}
+.ice p{max-width:560px;font-size:14px}
+
+.battle{max-width:720px;margin:auto;display:grid;gap:14px;padding:clamp(12px,3vw,28px);background:linear-gradient(145deg,#131932,#261944);border-radius:22px;color:#f2f5ff}
+.battle>div{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:7px;align-items:center}
+.battle>strong{color:#85f3ee}
+.battle button:disabled{opacity:.6}
+.battle h2{font-size:1.3rem;font-weight:700}
+@media(max-width:560px){.battle>div{grid-template-columns:repeat(3,1fr)}.battle>div strong{grid-column:1/-1}}

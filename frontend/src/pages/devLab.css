@@ -1,0 +1,32 @@
+.dev-lab{max-width:1100px;margin:auto;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.dev-lab header,.dev-lab article{border-radius:22px;border:1px solid #8276d950;padding:clamp(15px,3vw,32px)}
+.dev-lab header{background:linear-gradient(110deg,#0c1230,#17184155),url("../assets/deepstep-nebula.webp") center/cover;color:#edf4ff}
+.dev-lab h1{font-size:clamp(25px,4vw,49px);color:white;font-weight:800;margin:12px 0}
+.dev-lab h2{font-size:24px;font-weight:750;margin-bottom:16px}
+.dev-lab nav,.lab-cells{display:flex;gap:8px;flex-wrap:wrap}
+.dev-lab article>div:not([hidden]){display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.dev-lab button,.lab-cells b{background:#25274b;color:#fff;border:1px solid #888cc465;border-radius:14px;padding:10px 14px;min-height:44px;font-weight:600}
+.dev-lab button[aria-pressed=true],.dev-lab button:hover:enabled,.lab-cells b{background:#acf5dc;color:#151937}
+.dev-lab button:disabled{opacity:.5}
+.dev-lab input,.dev-lab select,.dev-lab pre,.dev-lab textarea{min-width:0;max-width:100%;border-radius:12px;border:1px solid #8494dc77;background:#0e162d;color:#e7efff;padding:12px;font-size:16px}
+.dev-lab textarea,.dev-lab pre{display:block;width:100%;font:15px/1.6 monospace;tab-size:4}
+.dev-lab pre{white-space:pre-wrap;max-height:360px;overflow:auto;color:#baf7de}
+.dev-lab input[type=number]{width:85px}
+.dev-lab article{background:#7b75b210}
+
+.orm-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px}
+.orm-pair pre{margin-top:8px;overflow-wrap:anywhere}
+.orm-lab table{width:100%;text-align:left;border-collapse:collapse}
+.orm-lab caption{text-align:left;padding:8px;font-weight:700}
+.orm-lab th,.orm-lab td{padding:9px;border-bottom:1px solid #8494dc55}
+.orm-lab th{background:#7b75b225}
+
+.net-lab button:disabled{opacity:.52;cursor:not-allowed}
+.net-lab form input{flex:1 1 220px}
+.net-lab pre{overflow-wrap:anywhere}
+.queue-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+.queue-flow section{padding:14px;background:#141b36;color:#f3f4ff;border-radius:16px;border-top:3px solid #92afff}
+.queue-flow [data-stage=active]{border-color:#ffcc81}
+.queue-flow [data-stage=done]{border-color:#8df2ce}
+.queue-flow p{margin-top:10px;padding:10px;background:#ffffff0e;border-radius:10px}
+.queue-flow small{color:#c3cff0}

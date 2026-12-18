@@ -1,14 +1,17 @@
+import {readFileSync,existsSync,writeFileSync} from "node:fs";
+import {join} from "node:path";
 import { createHash } from "node:crypto";
 
 export function offlineShell() {
   return {
     name: "deepstep-offline-shell",
     apply: "build",
-    generateBundle(_, bundle) {
-      const assets = Object.keys(bundle).filter((path) => path.startsWith("assets/") && !/\.(aff|dic)$/.test(path)).map((path) => "/" + path);
+    writeBundle({dir}, bundle) {
+      const assets = Object.keys(bundle).filter((path) => path.startsWith("assets/") && existsSync(join(dir,path)) && !path.endsWith(".") && !/\.(aff|dic)$/.test(path)).map((path) => "/" + path);
       const paths = ["/index.html", "/manifest.webmanifest", "/favicon.svg", "/app-192.png", "/app-512.png", ...assets];
       const version = "deepstep-shell-" + createHash("sha256").update(paths.join(":")).digest("hex").slice(0,12);
       const source = [
+        readFileSync(new URL("./public/push-worker.js", import.meta.url), "utf8"),
         "const cacheName = " + JSON.stringify(version) + ";",
         "const files = " + JSON.stringify(paths) + ";",
         "const staticFiles = new Set(files);",
@@ -36,7 +39,7 @@ export function offlineShell() {
         "  }",
         "});",
       ].join("\n");
-      this.emitFile({ type: "asset", fileName: "sw.js", source });
+      writeFileSync(join(dir,"sw.js"), source);
     },
   };
 }

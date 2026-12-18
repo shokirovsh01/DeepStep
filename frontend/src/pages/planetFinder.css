@@ -1,0 +1,16 @@
+.pf-dialog{margin:auto;padding:0;width:min(760px,94vw);max-height:88dvh;border:1px solid #565583;border-radius:22px;background:#10142b;color:white}
+.pf-dialog::backdrop{background:#030419bb}
+.planet-finder{padding:14px;border-radius:18px;background:#11152af5;color:#f2f3ff;border:1px solid #8583be55;min-width:0;margin:16px 0}
+.pf-dialog .planet-finder{border:none;margin:0}
+.pf-bar,.pf-filters,.pf-list a,.galaxy-top .pf-open{display:flex;align-items:center;gap:9px}
+.pf-bar input[type=search]{color:white;min-width:0;width:100%;flex:1;background:transparent;border:0;font-size:16px;padding:10px 3px}
+.pf-bar input::placeholder{color:#c6c6df}
+.planet-finder button{cursor:pointer;color:inherit;font-size:14px;border-radius:14px;min-height:42px;padding:6px 10px;background:#252943;border:1px solid #6d6aa855}
+.pf-filters{flex-wrap:wrap;margin:12px 0}
+.planet-finder button[aria-pressed=true],.planet-finder button:hover{background:#514889}
+.pf-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;max-height:48dvh;overflow:auto;overscroll-behavior:contain;padding:3px}
+.pf-list a{color:white;padding:12px;border:1px solid #7775b844;background:#1a203b;border-radius:14px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pf-list small{display:block;margin-top:4px;font-weight:500}
+.pf-list svg,.pf-list small{color:var(--planet-color);flex:none}
+.pf-list a:hover,.pf-list a:focus-visible{border-color:var(--planet-color);background:#252951}
+@media(max-width:900px){.pf-open b{display:none}.deepstep-galaxy .galaxy-top-actions{flex-wrap:wrap;justify-content:flex-end}.planet-finder{padding:9px}.pf-filters{gap:5px}.pf-filters button{font-size:12px;padding:4px 8px;min-height:38px}}

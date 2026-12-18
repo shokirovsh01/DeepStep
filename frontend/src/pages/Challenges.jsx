@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Dropdown from "../components/Dropdown";
+import LearningIcon from "../components/LearningIcon";
 import QuizPractice from "../components/QuizPractice";
 import StudyPractice from "../components/StudyPractice";
 import { api } from "../api/client";
@@ -32,20 +33,21 @@ export default function Challenges() {
     { id: "quiz", to: "/challenges", name: "quiz.mode" },
     { id: "written", to: "/challenges?mode=written", name: "quiz.written" },
     { id: "study", to: "/challenges?mode=study", name: "study.mode" },
+    { id: "aiQuiz", to: "/ai-quiz", name: "generate.title" },
+    { id: "exam", to: "/exam", name: "exam.title" },
+    { id: "shared", to: "/shared-quizzes", name: "shared.title" },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="learning-header"><h1>{t("challenges.title")}</h1></header>
+    <div className="challenge-page mx-auto max-w-6xl space-y-6">
+      <header className="learning-header challenge-hero"><h1>{t("challenges.title")}</h1></header>
       <nav className="learning-modes" aria-label={t("challenges.title")}>
         {modes.map((item) => (
           <Link key={item.id} to={item.to} className="learning-mode" aria-current={mode === item.id ? "page" : undefined}>
-            {t(item.name)}
+            <LearningIcon name={item.id} />
+            <span>{t(item.name)}</span>
           </Link>
         ))}
-        <Link to="/ai-quiz" className="learning-mode">{t("generate.title")}</Link>
-        <Link to="/exam" className="learning-mode">{t("exam.title")}</Link>
-        <Link to="/shared-quizzes" className="learning-mode">{t("shared.title")}</Link>
       </nav>
       <div key={mode} className="mode-enter">
         {mode === "study" ? <StudyPractice key={exercise ? key : "study"} initialExercise={exercise} /> : mode === "written" ? <WrittenChallenges /> : <QuizPractice />}

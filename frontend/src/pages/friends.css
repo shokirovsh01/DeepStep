@@ -1,0 +1,45 @@
+.crew{max-width:960px;margin:auto;overflow-wrap:anywhere}
+.crew header{padding:clamp(18px,4vw,48px);background:linear-gradient(110deg,#090f2cfa,#18143a73),url('../assets/deepstep-nebula.webp') center/cover;border-radius:24px;color:#eeeaff}
+.crew h1{font-size:clamp(34px,5vw,62px);font-weight:800;margin:16px 0;color:white}
+.crew form,.crew article{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.crew input,.crew article a{flex:1 1 180px;min-width:0}
+.crew input,.crew button{border:1px solid #b7c8ff55;border-radius:15px;padding:11px 16px;min-height:46px}
+.crew input{background:#121830;color:white}
+.crew button{background:#cbbaff;color:#151733;font-weight:700}
+.crew button:enabled:hover{filter:brightness(1.14)}
+.crew button:disabled{opacity:.65}
+.crew .secondary{background:transparent;color:#d5dafa}
+.crew article{background:#131934;color:white;border:1px solid #abb6ff47;padding:18px;border-radius:20px;margin:10px 0}
+.crew h2,.crew>p,.crew [role=status]:not(:empty){margin-top:22px}
+.crew h2,.crew article a{font-weight:700}
+.crew small{display:block;color:#b9c2da;margin-top:5px;font-weight:400}
+.crew small[data-online=true]{color:#76edc8}
+.crew>p a{text-decoration:underline}
+@media(max-width:540px){.crew form button,.crew article a{flex-basis:100%}}
+.crew article .dm-link{flex:0 0 auto;background:#bceaff;color:#10243d;padding:12px 18px;border-radius:16px}
+.dm-room{max-width:860px;margin:auto}
+.dm-room>section{margin-top:16px}
+.dm-room [aria-label="Переписка"]{padding:12px 4px}
+.dm-room li{border-radius:18px;padding:12px 16px}
+.dm-room li:not([data-incoming]){background:linear-gradient(110deg,#8880ff33,#59baff22)}
+.dm-room textarea{font-size:16px}
+.clans form,.clans nav{margin-top:18px}
+.clans nav,.clans .emblems{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clans .emblems{width:100%}
+.clans .emblems button{font-size:24px;padding:4px;width:44px;background:#192340;color:#ffda87}
+.clans .emblems button[aria-pressed=true]{outline:2px solid #ffda87;background:#533e33}
+.clans article strong{flex:1;min-width:0}
+.clans article b{color:#9cead5}
+.pair-run{flex:1 0 100%;min-width:0;border-top:1px solid #859aca45;margin-top:4px;color:#dce4ff}
+.pair-run summary{cursor:pointer;padding:14px 0 4px;font-weight:650;color:#efeaff}
+.pair-run summary b{display:inline-block;color:#8ce8cd;font-size:.86rem;margin-left:8px}
+.pair-run p,.pair-run small{display:block;margin:12px 0;line-height:1.5;color:#cad4ef}
+.pair-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-block:16px}
+.pair-week span{padding:8px 0;text-align:center;background:#262e52;border-radius:11px;font-size:.83rem}
+.pair-week strong{display:block;font-size:1.15rem}
+.pair-week [aria-current]{outline:1px solid #b3a4ff}
+.pair-week [data-won=true]{background:#15534f;color:#99ffe2}
+.pair-score{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pair-score span{width:30%;overflow-wrap:anywhere}
+.pair-score progress{flex:1;width:0;accent-color:#93ebd6}
+.crew article .pair-run a{display:inline-block;padding:12px 16px;background:#c9bbff;color:#10152c;border-radius:14px;font-weight:700}

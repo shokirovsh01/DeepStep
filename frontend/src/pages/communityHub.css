@@ -1,0 +1,17 @@
+.hub32{max-width:940px;margin:auto;overflow-wrap:anywhere}
+.hub32,.hub32 fieldset,.hub32 article,.hub32 form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.hub32 h1{font-weight:800;font-size:clamp(24px,4vw,40px)}
+.hub32 h3{font-size:20px;font-weight:700}
+.hub32 article,.hub32 details{border-radius:18px;padding:clamp(12px,3vw,22px);border:1px solid #59618e;color:#eef3ff;background:linear-gradient(130deg,#142039,#211c40)}
+.hub32 article article{background:#111b32}
+.hub32 nav,.hub-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hub32 :is(button,input,textarea,select){padding:10px 13px;border:1px solid #808fc480;border-radius:12px;background:#202d50;color:#f1f6ff;max-width:100%;min-height:44px;font-weight:600}
+.hub32 input,.hub32 textarea,.hub32 progress{width:100%;accent-color:#7ae2ca}
+.hub32 button[aria-pressed=true],.hub32 form button,.hub32 button:hover:enabled{background:#89e9d8;color:#11213d}
+.hub32 summary{cursor:pointer;font-weight:700}
+.hub32 form{margin-top:12px}
+.hub32 [role=timer]{font:700 28px monospace}
+.hub32 a{text-decoration:underline;font-weight:600}
+.hub32 small{color:#b6c7f4}
+.hub32 img{border-radius:10px;max-width:100%}
+.hub32 article p{white-space:pre-wrap}

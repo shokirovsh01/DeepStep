@@ -1,9 +1,22 @@
-const isLocalDev = import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(window.location.hostname);
-const BASE_URL = window.deepStepApiBase || import.meta.env.VITE_API_BASE_URL ||
-  (isLocalDev ? "http://localhost:8000/api/v1" : "/api/v1");
+
+const configuredBase = import.meta.env.VITE_API_BASE_URL;
+const loopbackBase = /^(?:https?:)?\/\/(?:localhost\.?|127(?:\.\d{1,3}){3}|0\.0\.0\.0|\[::1\])(?::\d+)?(?:[/?#]|$)/i
+  .test(configuredBase || "");
+
+// Keep a developer's localhost override out of published builds.
+const webBase = loopbackBase ? undefined : configuredBase;
+const BASE_URL = window.deepStepApiBase || webBase ||
+  "/api/v1";
 
 export function getAccessToken() {
   return localStorage.getItem("access_token");
+}
+
+export function websocketUrl(path) {
+  const base = window.deepStepApiBase || webBase || window.location.origin;
+  const url = new URL(path, new URL(base, window.location.origin));
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  return url.href;
 }
 
 export function mediaUrl(path) {
@@ -43,7 +56,7 @@ export class ApiError extends Error {
   }
 }
 
-async function tryRefresh() {
+export async function tryRefresh() {
   const refresh = getRefreshToken();
   if (!refresh) return false;
 
@@ -125,3 +138,4 @@ export async function apiFile(path) {
   if (!response.ok) await parseResponse(response);
   return response.blob();
 }
+

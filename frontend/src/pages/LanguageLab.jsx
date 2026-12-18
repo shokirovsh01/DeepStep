@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Dropdown from "../components/Dropdown";
 import PageIntro from "../components/PageIntro";
 import { Dictation, Dialogues } from "./SpokenPractice";
 import Vocabulary, { SaveVocabulary } from "./Vocabulary";
 import { cardFromIssue } from "./vocabularyCard";
-import { combineKeys, focusedText, trackKeys, weakKeys } from "./typingPractice";
-import { languageExercises, languages, typingText } from "./languageBank";
-import { languageIssues, typingMetrics } from "./languageRules";
+import TypingTrainer from "./TypingTrainer";
+import { languageExercises, languages } from "./languageBank";
+import { languageIssues } from "./languageRules";
 import ruLicense from "../../node_modules/dictionary-ru/license?url&no-inline";
 import enLicense from "../../node_modules/dictionary-en/license?url&no-inline";
 import spellLicense from "../../node_modules/nspell/license?url&no-inline";
@@ -31,7 +31,7 @@ export default function LanguageLab({ section }) {
     {section !== "english-dialogues" && <Dropdown label="Язык упражнения" options={languages} value={lang} onChange={setLang} />}
     {section === "dictation" ? <Dictation lang={lang} /> : section === "english-dialogues" ? <Dialogues /> :
       section === "vocabulary" ? <Vocabulary lang={lang} /> : section === "language-check" ? <Checker key={lang} lang={lang} /> :
-      section === "typing" ? <Typing key={lang} lang={lang} /> : <Grammar key={lang} lang={lang} />}
+      section === "typing" ? <TypingTrainer key={lang} lang={lang} /> : <Grammar key={lang} lang={lang} />}
   </section>;
 }
 
@@ -200,127 +200,3 @@ function Checker({ lang }) {
   </div>;
 }
 
-function Typing({ lang }) {
-  const [duration, setDuration] = useState(30);
-  const [run, setRun] = useState(0);
-  const [focus, setFocus] = useState(false);
-  const key = "deepstep-weak-keys:" + lang;
-  const [stats, setStats] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
-  });
-  const weak = weakKeys(stats);
-  const record = useCallback((sample) => setStats((old) => combineKeys(old, sample)), []);
-
-  useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(stats)); } catch { /* Stats stay in this session. */ }
-  }, [key, stats]);
-
-  function restart(mode) { setFocus(mode); setRun((value) => value + 1); }
-  return <div className="space-y-3">
-    <div className="choice-pills">
-      {[15, 30, 60].map((seconds) => <button type="button" className="choice-pill" aria-pressed={seconds === duration}
-        key={seconds} onClick={() => setDuration(seconds)}>{seconds} сек</button>)}
-      <button type="button" className="choice-pill" onClick={() => restart(false)}>Новый текст</button>
-    </div>
-    <section className={card + " max-w-4xl space-y-2"}>
-      <h2 className="font-bold">Слабые клавиши</h2>
-      {weak.length ? <>
-        <ul className="flex flex-wrap gap-2">{weak.slice(0, 8).map(([letter, [attempts, misses]]) => <li key={letter}
-          className="rounded-lg border border-slate-400 px-2 py-1 text-sm"><strong>{letter}</strong> · {misses}/{attempts}</li>)}</ul>
-        <button type="button" className="choice-pill" onClick={() => restart(true)}>Тренировать слабые клавиши</button>
-      </> : <p>После теста здесь появятся буквы и сочетания, которые стоит повторить.</p>}
-    </section>
-    <TypingRound key={duration + ":" + run} lang={lang} duration={duration} focus={focus} problems={weak} onFinished={record} />
-  </div>;
-}
-
-function TypingRound({ lang, duration, focus, problems, onFinished }) {
-  const [prompt] = useState(() => (focus && focusedText(typingText[lang], lang, problems)) || shuffle(typingText[lang]).join(" "));
-  const [entry, setEntry] = useState("");
-  const [clock, setClock] = useState({ start: null, now: null, end: null });
-  const [counts, setCounts] = useState({ typed: 0, missed: 0 });
-  const [keyStats, setKeyStats] = useState({});
-  const recorded = useRef(false);
-  const entered = Array.from(entry);
-  const target = Array.from(prompt);
-  const seconds = clock.start === null ? 0 : ((clock.end ?? clock.now) - clock.start) / 1000;
-  const remaining = Math.max(0, duration - Math.floor(seconds));
-  const metrics = typingMetrics(entry, prompt, counts.typed, counts.missed, seconds);
-  const key = "deepstep-typing:" + lang + ":" + duration + (focus ? ":focus" : "");
-  const [best, setBest] = useState(() => {
-    try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; }
-  });
-
-  useEffect(() => {
-    if (clock.start === null || clock.end !== null) return;
-    const interval = setInterval(() => {
-      const now = Date.now();
-      setClock((previous) => {
-        const finish = previous.start + duration * 1000;
-        return { ...previous, now: Math.min(now, finish), end: now >= finish ? finish : null };
-      });
-    }, 100);
-    return () => clearInterval(interval);
-  }, [clock.start, clock.end, duration]);
-
-  useEffect(() => {
-    if (clock.end === null || metrics.speed <= best) return;
-    try { localStorage.setItem(key, String(metrics.speed)); } catch { /* Score still displays in this session. */ }
-    queueMicrotask(() => setBest(metrics.speed));
-  }, [clock.end, metrics.speed, best, key]);
-
-  useEffect(() => {
-    if (clock.end === null || recorded.current) return;
-    recorded.current = true;
-    onFinished(keyStats);
-  }, [clock.end, keyStats, onFinished]);
-
-  function type(value) {
-    if (clock.end !== null) return;
-    const now = Date.now();
-    const start = clock.start ?? now;
-    if (now >= start + duration * 1000) return;
-    const next = Array.from(value).slice(0, target.length);
-    let startIndex = 0;
-    while (startIndex < entered.length && entered[startIndex] === next[startIndex]) startIndex++;
-    if (clock.start === null && next.length === 0) return;
-    let endIndex = next.length;
-    let oldIndex = entered.length;
-    while (endIndex > startIndex && oldIndex > startIndex && next[endIndex - 1] === entered[oldIndex - 1]) {
-      endIndex--; oldIndex--;
-    }
-    const inserted = next.slice(startIndex, endIndex);
-    setKeyStats((previous) => trackKeys(previous, target, inserted, startIndex, lang));
-    setCounts((previous) => ({
-      typed: previous.typed + inserted.length,
-      missed: previous.missed + inserted.filter((letter, index) => target[startIndex + index] !== letter).length,
-    }));
-    setEntry(next.join(""));
-    setClock({ start, now, end: next.length === target.length ? now : null });
-  }
-
-  const first = Math.max(0, Math.floor(entered.length / 100) * 100 - 30);
-  return <div className={card + " max-w-4xl space-y-3"}>
-    {focus && <h2 className="font-bold">Тренировка слабых клавиш</h2>}
-    <div className="typing-metrics">
-      <p><strong>{remaining}</strong> сек</p><p><strong>{metrics.speed}</strong> WPM</p>
-      <p><strong>{metrics.accuracy}%</strong> точность</p><p><strong>{best}</strong> рекорд</p>
-    </div>
-    <div className="typing-prompt" aria-hidden="true">
-      {target.slice(first, first + 170).map((letter, index) => {
-        const position = first + index;
-        return <span key={position} data-state={position < entered.length ? entered[position] === letter ? "correct" : "incorrect" :
-          position === entered.length ? "active" : undefined}>{letter}</span>;
-      })}
-    </div>
-    <p className="sr-only">{prompt}</p>
-    <label className="grid gap-1">Поле для печати
-      <textarea className="rounded-lg border border-slate-400 p-3" rows={2} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
-        onPaste={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}
-        value={entry} maxLength={prompt.length} readOnly={clock.end !== null}
-        onChange={(event) => type(event.target.value)} placeholder="Начни печатать, чтобы запустить таймер" />
-    </label>
-    {clock.end !== null && <p role="status">Тест завершён. {metrics.speed} WPM · точность {metrics.accuracy}%.</p>}
-    <p className="text-sm">WPM считается по верным символам. Пять символов считаются одним условным словом.</p>
-  </div>;
-}

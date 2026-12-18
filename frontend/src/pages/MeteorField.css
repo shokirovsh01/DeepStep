@@ -1,0 +1,21 @@
+.meteor-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 24% 34%,#27478d26,transparent 38%),radial-gradient(ellipse at 78% 68%,#854bb422,transparent 37%),radial-gradient(ellipse at center,#8568ff24,transparent 23%)}
+.meteor-field i{position:absolute;height:2px;width:clamp(60px,12vw,220px);border-radius:100%;opacity:0;background:linear-gradient(90deg,white,#91ceff96 14%,transparent);animation:meteor-pass linear infinite}
+.meteor-field i:before{content:"";position:absolute;left:0;top:-1px;width:4px;height:4px;background:white;box-shadow:0 0 8px 2px #90cfff;border-radius:50%}
+.meteor-field b{position:absolute;animation:rock-drift ease-in-out infinite alternate;opacity:.84}
+.meteor-field svg{display:block;width:100%;animation:rock-turn linear infinite}
+.meteor-field b:nth-of-type(even) svg{animation-direction:reverse}
+.outer-dust .spiral{animation:core-light 7s ease-in-out infinite alternate}
+@keyframes core-light{from{opacity:.84}to{opacity:1}}
+@keyframes meteor-pass{0%{transform:translate(0,0) rotate(-32deg) scaleX(.15);opacity:0}3%{opacity:1}10%,100%{transform:translate(-36vw,22.5vw) rotate(-32deg);opacity:0}}
+@keyframes rock-drift{from{transform:translate(-3vw,-5vh)}to{transform:translate(4vw,6vh)}}
+@keyframes rock-turn{to{transform:rotate(360deg)}}
+.light-flight .meteor-field :is(i:nth-of-type(n+5),b:nth-of-type(n+4)){display:none}
+.outer-dust[style*="visibility: hidden"] .meteor-field *,[data-playing=true] .meteor-field *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.meteor-field{display:none}.outer-dust .spiral{animation:none}}
+@media(max-height:540px) and (prefers-reduced-motion:no-preference){
+ .transit .destination article{max-height:74svh;overflow:auto;padding:8px;width:min(76vw,500px);margin:auto}
+ .transit .destination h2{font-size:1.3rem;margin:0}
+ .transit .destination p{margin:4px 0;font-size:.82rem}
+ .transit .destination a{min-height:35px;padding:5px}
+ .transit nav a{height:min(40px,14svh)}
+}

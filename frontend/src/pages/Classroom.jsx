@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api } from "../api/client";
+import { api, getAccessToken, websocketUrl } from "../api/client";
 import Dropdown from "../components/Dropdown";
 import PageIntro from "../components/PageIntro";
 import { useAuth } from "../context/useAuth";
@@ -174,13 +174,25 @@ function BoardRoom({ id, username }) {
   const [unsent, setUnsent] = useState(null);
   const cursor = useRef(0);
   const stroke = useRef(null);
+  const board = useRef(null);
+  const [tool,setTool] = useState("pen");
+  const [live,setLive] = useState(false);
   const endpoint = groupApi(id) + "board/";
 
   useEffect(() => {
     const controller = new AbortController();
-    let busy = false;
+    let busy = false, queued = false, socket, handshake, reconnect, timer;
+    function stop() {
+      controller.abort();
+      clearTimeout(handshake);
+      clearTimeout(reconnect);
+      clearInterval(timer);
+      socket?.close();
+      document.removeEventListener("visibilitychange", poll);
+    }
     async function poll() {
-      if (busy || document.hidden || controller.signal.aborted) return;
+      if (document.hidden || controller.signal.aborted) return;
+      if (busy) { queued = true; return; }
       busy = true;
       try {
         const result = await api(endpoint + "?after=" + cursor.current, { signal: controller.signal });
@@ -190,17 +202,67 @@ function BoardRoom({ id, username }) {
           setItems((old) => merge(old, result.items));
         }
         setLoaded(true);
+        setError(old => old === "Нет связи с доской. Повторяем попытку…" ? "" : old);
       } catch (error) {
-        if (!controller.signal.aborted) setError(error.status === 404 ? "Доска доступна только участникам группы." : failed);
-        if (error.status === 404) controller.abort();
-      } finally { busy = false; }
+        if (controller.signal.aborted) return;
+        if ([403,404].includes(error.status)) {
+          stop();
+          setLoaded(false);
+          setItems([]);
+          setError("Доска доступна только участникам группы.");
+        } else setError("Нет связи с доской. Повторяем попытку…");
+      } finally {
+        busy = false;
+        if (queued) { queued = false; poll(); }
+      }
     }
+    function schedule(connected) {
+      clearInterval(timer);
+      timer = setInterval(poll, connected ? 12000 : 1800);
+      setLive(connected);
+    }
+    function connect() {
+      if (controller.signal.aborted) return;
+      const token = getAccessToken();
+      if (!token || !navigator.onLine) { reconnect = setTimeout(connect,5000); return; }
+      try {
+        socket = new WebSocket(websocketUrl("/ws/chess/chat/group/" + id + "/"));
+      } catch { reconnect = setTimeout(connect,5000); return; }
+      handshake = setTimeout(() => socket.close(),8000);
+      socket.onopen = () => socket.send(JSON.stringify({token}));
+      socket.onmessage = ({data}) => {
+        if (controller.signal.aborted) return;
+        const {type} = JSON.parse(data);
+        if (type === "ready") { clearTimeout(handshake); schedule(true); }
+        if (type === "ready" || type === "changed") poll();
+      };
+      socket.onclose = () => {
+        if (controller.signal.aborted) return;
+        clearTimeout(handshake);
+        schedule(false);
+        reconnect = setTimeout(connect,5000);
+      };
+    }
+    schedule(false);
     poll();
-    const timer = setInterval(poll, 1500);
+    connect();
     document.addEventListener("visibilitychange", poll);
-    return () => { controller.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", poll); };
-  }, [endpoint]);
+    return stop;
+  }, [endpoint,id]);
 
+  function download() {
+    const copy = board.current.cloneNode(true);
+    copy.removeAttribute("class");
+    copy.setAttribute("width","1440");
+    copy.setAttribute("height","720");
+    copy.insertAdjacentHTML("afterbegin",'<rect width="720" height="360" fill="#f1f7fd"/>');
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], {type:"image/svg+xml"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "DeepStep-board.svg";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
   async function send(body) {
     setSending(true); setError("");
     try {
@@ -230,14 +292,26 @@ function BoardRoom({ id, username }) {
   function move(event) {
     if (stroke.current?.id !== event.pointerId) return;
     const points = stroke.current.points;
-    if (points.length >= 240) return;
     const next = position(event);
+    if (tool !== "pen") {
+      const [x,y] = points[0];
+      const [u,v] = next;
+      stroke.current.points = tool === "line" ? [points[0],next] : [points[0],[u,y],next,[x,v],points[0]];
+      setPreview(stroke.current.points);
+      return;
+    }
+    if (points.length >= 240) {
+      stroke.current.points = [...points.filter((_,i)=>i%2===0),next];
+      setPreview(stroke.current.points);
+      return;
+    }
     if (Math.hypot(next[0] - points.at(-1)[0], next[1] - points.at(-1)[1]) < .003) return;
     points.push(next); setPreview([...points]);
   }
 
   function end(event, cancelled) {
     if (stroke.current?.id !== event.pointerId) return;
+    if (!cancelled) move(event);
     const points = stroke.current.points;
     stroke.current = null; setPreview([]);
     if (!cancelled) send({ request_id: makeRequestId(), points });
@@ -253,7 +327,13 @@ function BoardRoom({ id, username }) {
       <button className="choice-pill" type="button" disabled={sending} onClick={() => { setUnsent(null); setError(""); }}>Отменить запись</button>
     </div>}
     {loaded && <>
-      <svg className="shared-board" viewBox="0 0 720 360" preserveAspectRatio="none" role="img" aria-label="Общее поле для рисунков"
+      <div className="choice-pills" role="group" aria-label="Инструменты доски">
+        {[["pen","✎ Карандаш"],["line","╱ Линия"],["rect","▭ Прямоугольник"]].map(([key,label])=>
+          <button key={key} type="button" className="choice-pill" aria-pressed={tool===key} onClick={()=>setTool(key)}>{label}</button>)}
+        <button type="button" className="choice-pill" onClick={download} disabled={!drawings.length}>↓ Скачать SVG</button>
+        <small style={{alignSelf:"center"}}>{live?"🟢 В эфире":"Периодическая синхронизация"} · {items.length}/350</small>
+      </div>
+      <svg ref={board} className="shared-board" viewBox="0 0 720 360" preserveAspectRatio="none" role="img" aria-label="Общее поле для рисунков"
         onPointerDown={down} onPointerMove={move} onPointerUp={(e) => end(e, false)} onPointerCancel={(e) => end(e, true)}>
         {drawings.map((item) => <Drawing key={item.id} points={item.points} active={reply === item.id} own={item.author === username} />)}
         {preview.length > 0 && <Drawing points={preview} own />}

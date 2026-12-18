@@ -1,0 +1,17 @@
+.subjects{max-width:1080px;margin:auto;min-width:0}
+.subjects article{padding:clamp(12px,3vw,32px);border-radius:24px;background:radial-gradient(ellipse at top right,#28355c,transparent 60%),#10182f;color:#edf2ff;min-width:0}
+.subjects :is(h1,h2,h3){font-weight:750;font-size:clamp(20px,3vw,32px);margin:12px 0;overflow-wrap:anywhere}
+.subjects p{margin:14px 0;line-height:1.6}
+.lab-options{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.subjects button,.subjects input:not([type=checkbox]){border-radius:13px;padding:10px;border:1px solid #849acd66;background:#222e50;color:#edf2ff;min-height:44px;max-width:100%;cursor:pointer}
+.subjects button:is(:hover,[aria-pressed=true]){background:#4c4097;border-color:#dabbff}
+.subjects :is(svg,canvas){display:block;max-width:100%;width:440px;margin:10px auto;touch-action:pan-y}
+.subjects input:not([type=checkbox]){display:block;width:100%;font-size:16px;accent-color:#80eacf}
+.lab-scroll{overflow:auto}
+.lab-grid{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:3px}
+.lab-grid button{padding:2px;border-radius:8px;font-weight:bold}
+.lab-grid small{display:block;font-size:11px;font-weight:400}
+.lab-keys{display:flex;gap:2px;margin:20px 0}
+.lab-keys button{flex:1;background:linear-gradient(white,#c1d8ff);color:#141e38;padding:110px 0 12px;font-size:13px}
+.lab-keys button:is(:hover,:active){color:white}
+.subjects a{text-decoration:underline}

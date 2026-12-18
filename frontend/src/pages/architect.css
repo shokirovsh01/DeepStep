@@ -1,0 +1,15 @@
+.arch43{align-self:stretch;margin:16px clamp(8px,2vw,24px);padding:clamp(12px,2vw,24px);border-radius:22px;border:1px solid #91d9ff40;background:radial-gradient(ellipse at 50% 42%,#254d75,transparent 70%),#101932;overflow-wrap:anywhere;scroll-margin-top:90px}
+.arch43[data-night=true]{background:radial-gradient(ellipse at center,#372e65,transparent 65%),#060921}
+.arch43 small,.arch43 [role=status]{color:#89f1df;letter-spacing:.05em}
+.arch43 h2{margin:6px 0;font-size:clamp(24px,3vw,38px)}
+.arch43 p,.arch43 legend{font-size:14px;color:#d1ddfb;margin:4px 0 10px}
+.arch43 fieldset{min-width:0;border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:end;gap:7px}
+.arch43 label{flex:1 1 132px;min-width:0;font-size:14px}
+.arch43 input,.arch43 select{display:block;width:100%;padding:9px;margin-top:4px;min-height:46px;border:1px solid #ffffff38;border-radius:12px;background:#101835;color:white;font-size:16px}
+.pilot .arch43 button{flex:auto;font-size:14px}
+.pilot .arch43 button[aria-pressed=true],.pilot .arch43 .save43{background:#94f3df;color:#102344;font-weight:750}
+.pilot .arch43 .save43{width:100%}
+.district43{display:block;width:100%;max-width:530px;margin:4px auto 18px}
+.district43 [role=button]{cursor:pointer;touch-action:manipulation}
+.district43 [role=button]:is(:hover,:focus-visible) .plot43{stroke:#fff;stroke-width:2;fill:#ffe397}
+.arch43 [role=status]:not(:empty){margin-top:12px}

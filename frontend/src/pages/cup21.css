@@ -1,0 +1,11 @@
+.cup21 nav,.cup21 form,.cup21 ol{display:flex;gap:10px;flex-wrap:wrap;margin-block:14px}
+.cup21 form,.cup21 ol{flex-direction:column}
+.cup21 input{min-width:0;max-width:100%;color:white;border:1px solid #808ac488;background:#10172c;border-radius:12px;padding:12px;font-size:16px}
+.cup21 label,.cup21 li{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:#090f255e;padding:12px;border-radius:14px}
+.cup21 label input{width:84px}
+.cup21 li small{grid-row:2;color:#b4c9ec}
+.cup21 li b{grid-column:2;grid-row:1/3;color:#8bf3dc}
+.cup21 summary{cursor:pointer;color:#aaf5df;padding:16px 0;font-weight:bold}
+.cup21 .prize{margin-top:12px}
+.cup21 .prize strong{font-size:20px}
+.cup21 header [role=status]{margin-top:10px;color:#ffda94}
