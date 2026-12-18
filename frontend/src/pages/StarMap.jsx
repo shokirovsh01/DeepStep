@@ -20,15 +20,17 @@ function Atlas(){
  const [error,warn]=useState(""), [time,tick]=useState(Date.now()), [busy,lock]=useState(false);
  const pending=useRef(false);
  async function refresh(body){
-  if(pending.current)return;
-  pending.current=true;
+  if(pending.current && (!body || pending.current.write))return;
+  const task={write:!!body};
+  pending.current=task;
   if(body)lock(true);
   try{
    const data=await api(endpoint,body?{method:"POST",body}:{});
+   if(pending.current!==task)return;
    set({...data,received:Date.now()}); tick(Date.now());warn("");
    if(body){pick(null);amount(0)}
-  }catch(e){warn(e.message||"Нет связи. Обнови карту.")}
-  finally{pending.current=false;lock(false)}
+  }catch(e){if(pending.current===task)warn(e.message||"Нет связи. Обнови карту.")}
+  finally{if(pending.current===task){pending.current=false;lock(false)}}
  }
  useEffect(()=>{
   refresh();
